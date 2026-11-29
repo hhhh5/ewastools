@@ -17,7 +17,7 @@ sample_failure(metrics)
 \item{metrics}{Output of \code{control_metrics()}.}
 }
 \value{
-For \code{control_metrics}, a list of 21 control metrics, each one a numeric vector equal in length to the number of samples.
+For \code{control_metrics}, a list of 21 control metrics (15 for 27K), each one a numeric vector equal in length to the number of samples.
 Each vector has an attribute \code{"threshold"} holding the cut-off recommended by Illumina (samples below the threshold fail).
 \item{Restoration}{Success of the FFPE DNA restoration. Green signal of the restoration control relative to background.
   Only evaluated if \code{FFPE = TRUE}.}
