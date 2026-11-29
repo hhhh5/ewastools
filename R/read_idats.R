@@ -71,55 +71,13 @@ read_idats = function(idat_files, quiet = FALSE, on_disk = FALSE)
       message(sprintf("Number of features: %d", P))
 
    ## Pick appropriate manifest
-   # (numbers are possible #features I have encountered in the wild so far)
-   # We assume that all .idats use the same platform they can differ in #features, though
-
-   if (P == 55300) {
-      platform = "27K"
-      chr      = "chr36"
-      mapinfo  = "mapinfo36"
-   } else if (P == 622399) { 
-      platform = "450K"
-      chr      = "chr37"
-      mapinfo  = "mapinfo37"
-   } else if (P %in% c(1051815, 1051943, 1052641)) {
-      platform = "EPICv1"
-      chr      = "chr38"
-      mapinfo  = "mapinfo38"
-   } else if (P == 1105209) {
-      platform = "EPICv2"
-      chr      = "chr38"
-      mapinfo  = "mapinfo38"
-   } else if (P == 384497) {
-      platform = "MSA"
-      chr      = "chr38"
-      mapinfo  = "mapinfo38"
-   } else if (P == 361821) {
-      platform = "MOUSE"
-      chr      = "chr"
-      mapinfo  = "mapinfo"
-   } else {
-      stop("Unknown platform")
-   }
+   # We assume that all .idats use the same platform; they can differ slightly in #features
+   platform = detect_platform(P)
 
    # Deep-copy cached tables so in-place mutations below do not alter `.manifest_cache`
    m = read_manifest(platform)
    manifest = copy(m$manifest)
    controls = copy(m$controls)
-
-   setDT(manifest)
-   setDT(controls)
-
-   # Harmonize chromosome and mapping coordinate column names
-   setnames(manifest, c(chr, mapinfo), c("chr", "mapinfo"))
-
-   # (Consider moving this to "manifest.R")
-   manifest[, index := 1L:.N]
-   controls[, index := 1L:.N]
-
-   # Row indices within the channel-specific out-of-band matrices (`oobR` for Grn, `oobG` for Red)
-   manifest[channel == "Grn", OOBi := 1:.N]
-   manifest[channel == "Red", OOBi := 1:.N]
 
    I = nrow(manifest)
    J = length(idat_files)
