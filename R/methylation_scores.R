@@ -80,20 +80,18 @@ load_score_model = function(model) {
          # An epigenetic clock for gestational age at birth based on blood methylation data.
          # Genome Biol 17, 206 (2016). Reference: doi.org/10.1186/s13059-016-1068-z
          csv_path = system.file("extdata", "13059_2016_1068_MOESM3_ESM.csv", package = "ewastools")
-         markers = fread(csv_path)
-         setnames(markers, 1:2, c("probe_id", "coef"))
-         markers = markers[-1] # Row 1 holds the intercept
-         list(markers = markers, intercept = 41.72579759, transform = identity)
+         markers = fread(csv_path, select = 1:2, col.names = c("probe_id", "coef"))
+         stopifnot(markers$probe_id[1] == "(Intercept)")
+         list(markers = markers[-1], intercept = markers$coef[1], transform = identity)
       },
 
       "placenta:gestational_age" = {
          # Placental epigenetic clocks: estimating gestational age using placental DNA methylation levels
          # Reference: https://doi.org/10.18632/aging.102049
          csv_path = system.file("extdata", "102049-SupFile1.csv", package = "ewastools")
-         markers = fread(csv_path)
-         setnames(markers, 1:2, c("probe_id", "coef"))
-         markers = markers[-1] # Row 1 holds the intercept
-         list(markers = markers, intercept = 24.99772133, transform = identity)
+         markers = fread(csv_path, select = 1:2, col.names = c("probe_id", "coef"))
+         stopifnot(markers$probe_id[1] == "(Intercept)")
+         list(markers = markers[-1], intercept = markers$coef[1], transform = identity)
       },
 
       "horvath_clock" = {
