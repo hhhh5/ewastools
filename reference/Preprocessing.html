@@ -78,6 +78,12 @@ beta-values (M / (M + U)). Intensities below 1 are set to 1 before the conversio
   for fast row-based access.</p>
     </div>
     <div class="section level2">
+    <h2 id="note">Note<a class="anchor" aria-label="anchor" href="#note"></a></h2>
+    <p>On the <code>MOUSE</code> BeadChip, the <code>NORM_A</code>/<code>NORM_G</code>/<code>NORM_C</code>/<code>NORM_T</code>
+  control probes target human (<code>HSA</code>) sequences and produce background-level signal on mouse DNA.
+  <code>correct_dye_bias()</code> emits a warning for <code>MOUSE</code> data.</p>
+    </div>
+    <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
     <p>Xu Z, Langie SA, De Boever P, Taylor JA, Niu L. RELIC: a novel dye-bias correction method for Illumina Methylation BeadChip. BMC Genomics. 2017 Jan 3;18(1):4.</p>
     </div>

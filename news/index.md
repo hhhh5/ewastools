@@ -42,10 +42,30 @@
   [`drop_samples()`](https://hhhh5.github.io/ewastools/reference/drop_samples.md)
   when passing an empty index (`integer(0)`, e.g. when no samples fail
   QC). This previously dropped all samples instead of keeping them
+- Fix
+  [`control_metrics()`](https://hhhh5.github.io/ewastools/reference/control_metrics.md)
+  bisulfite conversion I probe selection across platforms: include
+  `C3`/`U3` on `27K`/`450K`, and adjust `EPICv1`/`EPICv2` red-channel
+  probes to `C3`–`C5`/`U3`–`U5` following Illumina’s shifted numbering.
+- Detect BeadChip platforms in
+  [`read_idats()`](https://hhhh5.github.io/ewastools/reference/read_idats.md)
+  using `nSNPsRead` feature-count ranges rather than exact counts,
+  supporting early/variant `EPICv1` and `MOUSE` IDATs.
+- Warn in
+  [`correct_dye_bias()`](https://hhhh5.github.io/ewastools/reference/Preprocessing.md)
+  on `MOUSE` BeadChips, whose normalization control probes target human
+  (`HSA`) sequences and sit at background noise on mouse DNA.
 
 ### Improvements
 
-- Reduce memory usage by loading platform manifests lazily
+- Reduce memory usage by loading platform manifests lazily from
+  `inst/extdata/` and caching prepared tables in memory
+- Move reference tables and methylation score weights from `data/` to
+  `inst/extdata/` and read gestational-age model intercepts directly
+  from the score CSVs
+- Refactor
+  [`control_metrics()`](https://hhhh5.github.io/ewastools/reference/control_metrics.md)
+  into a declarative per-platform specification table
 - Pre-knit vignettes so that package/website builds do not re-download
   large GEO datasets
 - Improved
@@ -54,8 +74,10 @@
   subsets across samples with identical `MidBlock` ordering
 - Standardize argument validation across exported functions using
   `checkmate`
-- Expand unit tests covering QC, preprocessing, genotyping,
-  deconvolution, and methylation score pipeline.
+- Expand unit tests (testthat edition 3) covering QC, preprocessing,
+  genotyping, deconvolution, and methylation score pipeline, and add
+  GitHub Actions `R CMD check` workflow.
+- Update package license to CC0 1.0 Universal.
 
 ## ewastools 1.8.1
 

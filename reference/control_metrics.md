@@ -29,10 +29,10 @@ sample_failure(metrics)
 
 ## Value
 
-For `control_metrics`, a list of 21 control metrics, each one a numeric
-vector equal in length to the number of samples. Each vector has an
-attribute `"threshold"` holding the cut-off recommended by Illumina
-(samples below the threshold fail).
+For `control_metrics`, a list of 21 control metrics (15 for 27K), each
+one a numeric vector equal in length to the number of samples. Each
+vector has an attribute `"threshold"` holding the cut-off recommended by
+Illumina (samples below the threshold fail).
 
 - Restoration:
 

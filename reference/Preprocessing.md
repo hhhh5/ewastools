@@ -35,6 +35,13 @@ names and sample IDs as column names. If the data was imported with
 is recommended to transpose the returned ff object for fast row-based
 access.
 
+## Note
+
+On the `MOUSE` BeadChip, the `NORM_A`/`NORM_G`/`NORM_C`/`NORM_T` control
+probes target human (`HSA`) sequences and produce background-level
+signal on mouse DNA. `correct_dye_bias()` emits a warning for `MOUSE`
+data.
+
 ## References
 
 Xu Z, Langie SA, De Boever P, Taylor JA, Niu L. RELIC: a novel dye-bias

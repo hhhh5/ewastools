@@ -1,17 +1,21 @@
-# ewas_tools: a quality control toolset for the Illumina Infinium DNA methylation platforms [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.7329019.svg)](https://doi.org/10.5281/zenodo.7329019)
+# ewastools: a quality control toolset for the Illumina Infinium DNA methylation platforms [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.7329019.svg)](https://doi.org/10.5281/zenodo.7329019)
 
 The following functionality is offered for the 27K, 450K, EPIC(v1/v2),
 MSA and Mouse (experimental) BeadChips:
 
 - Screen for problematic samples, e.g. failed assays, mislabeled or
-  contaminated samples (`control_metrics, check_sex, snp_outliers`).
+  contaminated samples (`control_metrics`, `check_sex`, `snp_outliers`,
+  `check_snp_agreement`).
 - Compute detection p-values and mask respective data points
-  (`detectionP, mask`).
-- Preprocess the data (`correct_dye_bias, beta_values`).
-- Estimate leukocyte composition in case of blood samples (`estimateLC`)
+  (`detectionP`, `mask`).
+- Preprocess the data (`correct_dye_bias`, `beta_values`).
+- Estimate leukocyte composition (`estimateLC`) and epigenetic scores
+  (`methylation_score`).
 
 **Read the vignette on the recommended QC workflow at
-<https://hhhh5.github.io/ewastools/articles/exemplary_ewas.html>.**
+<https://hhhh5.github.io/ewastools/articles/exemplary_ewas.html>, and
+the technical-replicate benchmark vignette at
+<https://hhhh5.github.io/ewastools/articles/benchmark_gse250556.html>.**
 
 Package documentation is available at
 <https://hhhh5.github.io/ewastools/>.

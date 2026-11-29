@@ -59,15 +59,21 @@
 <li>Fix single-sample / single-sex dimension dropping (<code>drop = FALSE</code>) in <code><a href="../reference/detectionP.html">eval_detP_cutoffs()</a></code>, <code><a href="../reference/detectionP.html">detectionP.minfi()</a></code>, and <code>correct_dye_bias2()</code>
 </li>
 <li>Fix <code><a href="../reference/drop_samples.html">drop_samples()</a></code> when passing an empty index (<code>integer(0)</code>, e.g. when no samples fail QC). This previously dropped all samples instead of keeping them</li>
+<li>Fix <code><a href="../reference/control_metrics.html">control_metrics()</a></code> bisulfite conversion I probe selection across platforms: include <code>C3</code>/<code>U3</code> on <code>27K</code>/<code>450K</code>, and adjust <code>EPICv1</code>/<code>EPICv2</code> red-channel probes to <code>C3</code>–<code>C5</code>/<code>U3</code>–<code>U5</code> following Illumina’s shifted numbering.</li>
+<li>Detect BeadChip platforms in <code><a href="../reference/read_idats.html">read_idats()</a></code> using <code>nSNPsRead</code> feature-count ranges rather than exact counts, supporting early/variant <code>EPICv1</code> and <code>MOUSE</code> IDATs.</li>
+<li>Warn in <code><a href="../reference/Preprocessing.html">correct_dye_bias()</a></code> on <code>MOUSE</code> BeadChips, whose normalization control probes target human (<code>HSA</code>) sequences and sit at background noise on mouse DNA.</li>
 </ul></div>
 <div class="section level3">
 <h3 id="improvements-1-8-2">Improvements<a class="anchor" aria-label="anchor" href="#improvements-1-8-2"></a></h3>
-<ul><li>Reduce memory usage by loading platform manifests lazily</li>
+<ul><li>Reduce memory usage by loading platform manifests lazily from <code>inst/extdata/</code> and caching prepared tables in memory</li>
+<li>Move reference tables and methylation score weights from <code>data/</code> to <code>inst/extdata/</code> and read gestational-age model intercepts directly from the score CSVs</li>
+<li>Refactor <code><a href="../reference/control_metrics.html">control_metrics()</a></code> into a declarative per-platform specification table</li>
 <li>Pre-knit vignettes so that package/website builds do not re-download large GEO datasets</li>
 <li>Improved <code><a href="../reference/read_idats.html">read_idats()</a></code> performance by caching bead address matching and manifest channel subsets across samples with identical <code>MidBlock</code> ordering</li>
 <li>Standardize argument validation across exported functions using <code>checkmate</code>
 </li>
-<li>Expand unit tests covering QC, preprocessing, genotyping, deconvolution, and methylation score pipeline.</li>
+<li>Expand unit tests (testthat edition 3) covering QC, preprocessing, genotyping, deconvolution, and methylation score pipeline, and add GitHub Actions <code>R CMD check</code> workflow.</li>
+<li>Update package license to CC0 1.0 Universal.</li>
 </ul></div>
 </div>
     <div class="section level2">

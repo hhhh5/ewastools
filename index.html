@@ -52,17 +52,17 @@
 </nav><div class="container template-home">
 <div class="row">
   <main id="main" class="col-md-9"><div class="section level1">
-<div class="page-header"><h1 id="ewas_tools-a-quality-control-toolset-for-the-illumina-infinium-dna-methylation-platforms-doi">ewas_tools: a quality control toolset for the Illumina Infinium DNA methylation platforms <a href="https://doi.org/10.5281/zenodo.7329019" class="external-link"><img src="https://zenodo.org/badge/DOI/10.5281/zenodo.7329019.svg" alt="DOI"></a>
-<a class="anchor" aria-label="anchor" href="#ewas_tools-a-quality-control-toolset-for-the-illumina-infinium-dna-methylation-platforms-doi"></a>
+<div class="page-header"><h1 id="ewastools-a-quality-control-toolset-for-the-illumina-infinium-dna-methylation-platforms-doi">ewastools: a quality control toolset for the Illumina Infinium DNA methylation platforms <a href="https://doi.org/10.5281/zenodo.7329019" class="external-link"><img src="https://zenodo.org/badge/DOI/10.5281/zenodo.7329019.svg" alt="DOI"></a>
+<a class="anchor" aria-label="anchor" href="#ewastools-a-quality-control-toolset-for-the-illumina-infinium-dna-methylation-platforms-doi"></a>
 </h1></div>
 <p>The following functionality is offered for the 27K, 450K, EPIC(v1/v2), MSA and Mouse (experimental) BeadChips:</p>
 <ul>
-<li>Screen for problematic samples, e.g. failed assays, mislabeled or contaminated samples (<code>control_metrics, check_sex, snp_outliers</code>).</li>
-<li>Compute detection p-values and mask respective data points (<code>detectionP, mask</code>).</li>
-<li>Preprocess the data (<code>correct_dye_bias, beta_values</code>).</li>
-<li>Estimate leukocyte composition in case of blood samples (<code>estimateLC</code>)</li>
+<li>Screen for problematic samples, e.g. failed assays, mislabeled or contaminated samples (<code>control_metrics</code>, <code>check_sex</code>, <code>snp_outliers</code>, <code>check_snp_agreement</code>).</li>
+<li>Compute detection p-values and mask respective data points (<code>detectionP</code>, <code>mask</code>).</li>
+<li>Preprocess the data (<code>correct_dye_bias</code>, <code>beta_values</code>).</li>
+<li>Estimate leukocyte composition (<code>estimateLC</code>) and epigenetic scores (<code>methylation_score</code>).</li>
 </ul>
-<p><strong>Read the vignette on the recommended QC workflow at <a href="https://hhhh5.github.io/ewastools/articles/exemplary_ewas.html" class="uri">https://hhhh5.github.io/ewastools/articles/exemplary_ewas.html</a>.</strong></p>
+<p><strong>Read the vignette on the recommended QC workflow at <a href="https://hhhh5.github.io/ewastools/articles/exemplary_ewas.html" class="uri">https://hhhh5.github.io/ewastools/articles/exemplary_ewas.html</a>, and the technical-replicate benchmark vignette at <a href="https://hhhh5.github.io/ewastools/articles/benchmark_gse250556.html" class="uri">https://hhhh5.github.io/ewastools/articles/benchmark_gse250556.html</a>.</strong></p>
 <p>Package documentation is available at <a href="https://hhhh5.github.io/ewastools/" class="uri">https://hhhh5.github.io/ewastools/</a>.</p>
 <p>An open access paper describing the quality checks implemented in this package in detail is available at <a href="http://doi.org/10.1186/s13148-018-0504-1" class="external-link uri">http://doi.org/10.1186/s13148-018-0504-1</a>. A vignette demonstrating the application of quality control checks on a public dataset is provided as well.</p>
 <p>A second paper (open access) describing the improved detection p-values implemented in <code>ewastools</code> can be found at <a href="https://doi.org/10.1186/s13148-019-0615-3" class="external-link uri">https://doi.org/10.1186/s13148-019-0615-3</a>.</p>
