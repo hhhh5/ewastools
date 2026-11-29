@@ -31,6 +31,11 @@ correct_dye_bias <- function(raw)
    checkmate::assert_list(raw)
    checkmate::assert_names(names(raw), must.include = c("manifest", "M", "U", "controls", "ctrlG", "ctrlR"))
 
+   if (identical(raw$platform, "MOUSE")) {
+      warning("Normalization control probes on the MOUSE BeadChip target human (HSA) sequences and produce background-level signal on mouse DNA; dye-bias correction may be unreliable.",
+              call. = FALSE)
+   }
+
    i1g = raw$manifest[channel == "Grn" ,]
    i2  = raw$manifest[channel == "Both",]
 
