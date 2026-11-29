@@ -19,6 +19,10 @@
 #'   object is returned instead. In this case, it is recommended to transpose the returned ff object
 #'   for fast row-based access.
 #'
+#' @note On the \code{MOUSE} BeadChip, the \code{NORM_A}/\code{NORM_G}/\code{NORM_C}/\code{NORM_T}
+#'   control probes target human (\code{HSA}) sequences and produce background-level signal on mouse DNA.
+#'   \code{correct_dye_bias()} emits a warning for \code{MOUSE} data.
+#'
 #' @references{Xu Z, Langie SA, De Boever P, Taylor JA, Niu L. RELIC: a novel dye-bias correction method for Illumina Methylation BeadChip. BMC Genomics. 2017 Jan 3;18(1):4.}
 #'
 NULL
@@ -30,6 +34,11 @@ correct_dye_bias <- function(raw)
 {
    checkmate::assert_list(raw)
    checkmate::assert_names(names(raw), must.include = c("manifest", "M", "U", "controls", "ctrlG", "ctrlR"))
+
+   if (identical(raw$platform, "MOUSE")) {
+      warning("Normalization control probes on the MOUSE BeadChip target human (HSA) sequences and produce background-level signal on mouse DNA; dye-bias correction may be unreliable.",
+              call. = FALSE)
+   }
 
    i1g = raw$manifest[channel == "Grn" ,]
    i2  = raw$manifest[channel == "Both",]

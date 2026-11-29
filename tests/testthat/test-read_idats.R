@@ -150,3 +150,34 @@ test_that("read_idats and drop_samples work with on_disk = TRUE", {
   expect_true(is.matrix(dropped_ff$ctrlG))
   expect_equal(ncol(dropped_ff$ctrlG), 1)
 })
+
+test_that("detect_platform maps known feature counts and rejects unknown ones", {
+  expect_equal(detect_platform(55300L), "27K")
+  expect_equal(detect_platform(622399L), "450K")
+  expect_equal(detect_platform(1032639L), "EPICv1")
+  expect_equal(detect_platform(1051539L), "EPICv1")
+  expect_equal(detect_platform(1051815L), "EPICv1")
+  expect_equal(detect_platform(1051943L), "EPICv1")
+  expect_equal(detect_platform(1052641L), "EPICv1")
+  expect_equal(detect_platform(1105209L), "EPICv2")
+  expect_equal(detect_platform(384497L), "MSA")
+  expect_equal(detect_platform(315639L), "MOUSE")
+  expect_equal(detect_platform(361821L), "MOUSE")
+
+  # Allergy array (54700-54800) and EPIC+ (1055583) should not match
+  expect_error(detect_platform(54750L), "Unknown platform")
+  expect_error(detect_platform(1055583L), "Unknown platform")
+  expect_error(detect_platform(0L), "Unknown platform")
+})
+
+test_that("read_manifest prepares harmonized columns and indices for all platforms", {
+  for (p in unique(PLATFORMS$platform)) {
+    m = read_manifest(p)
+    expect_s3_class(m$manifest, "data.table")
+    expect_s3_class(m$controls, "data.table")
+    expect_true(all(c("chr", "mapinfo", "index", "OOBi") %in% names(m$manifest)))
+    expect_true("index" %in% names(m$controls))
+    expect_equal(m$manifest$index, seq_len(nrow(m$manifest)))
+    expect_equal(m$controls$index, seq_len(nrow(m$controls)))
+  }
+})
