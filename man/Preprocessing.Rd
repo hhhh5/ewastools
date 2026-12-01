@@ -6,12 +6,18 @@
 \alias{beta_values}
 \title{Dye-bias correction and beta-values}
 \usage{
-correct_dye_bias(raw)
+correct_dye_bias(raw, method = c("relic", "affine"), ...)
 
 beta_values(raw)
 }
 \arguments{
 \item{raw}{Output of \code{\link{read_idats}}.}
+
+\item{method}{Character string selecting the dye-bias correction method: \code{"relic"}
+(default) or \code{"affine"}.}
+
+\item{...}{Additional arguments passed to the selected method (e.g., \code{anchor} for
+\code{method = "affine"}).}
 }
 \value{
 \code{correct_dye_bias} returns a modified \code{raw} list object with dye-bias corrected
@@ -24,16 +30,27 @@ beta_values(raw)
 }
 \description{
 \code{correct_dye_bias()} corrects the dye bias between the red and green color
-channel. It implements an improved version of RELIC using a robust Theil-Sen estimator
-to regress the intensities of the red on those of the green normalization control probes.
+channels. Two methods are supported:
+\itemize{
+  \item \code{"relic"} (default): an improved version of RELIC using a robust Theil-Sen
+    estimator to regress the log-intensities of the red on those of the green normalization
+    control probes (\code{NORM_A}/\code{NORM_T} vs. \code{NORM_G}/\code{NORM_C}).
+  \item \code{"affine"}: common-reference two-point affine rescaling based on Type I probe
+    intensity quantiles (\code{anchor}, default \code{c(0.10, 0.85)}). Maps each sample's Green
+    and Red Type I anchor quantiles onto the across-sample median Green anchors, aligning both
+    color channels within each sample while removing cross-sample offset and gain drift without
+    explicit background subtraction.
+}
 
 \code{beta_values()} converts the methylated (M) and unmethylated (U) intensities into
 beta-values (M / (M + U)). Intensities below 1 are set to 1 before the conversion.
 }
 \note{
 On the \code{MOUSE} BeadChip, the \code{NORM_A}/\code{NORM_G}/\code{NORM_C}/\code{NORM_T}
-  control probes target human (\code{HSA}) sequences and produce background-level signal on mouse DNA.
-  \code{correct_dye_bias()} emits a warning for \code{MOUSE} data.
+  control probes target human (\code{HSA}) sequences and produce background-level signal on mouse
+  DNA. \code{correct_dye_bias(..., method = "relic")} emits a warning for \code{MOUSE} data;
+  \code{method = "affine"} uses Type I probes directly and does not depend on human normalization
+  control probes.
 }
 \references{
 {Xu Z, Langie SA, De Boever P, Taylor JA, Niu L. RELIC: a novel dye-bias correction method for Illumina Methylation BeadChip. BMC Genomics. 2017 Jan 3;18(1):4.}

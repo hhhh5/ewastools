@@ -40,6 +40,20 @@ test_that("detectionP, detectionP.neg, mask, eval_detP_cutoffs, correct_dye_bias
   expect_equal(colnames(beta), raw$meta$sample_id)
   b_vals = beta[!is.na(beta)]
   expect_true(all(b_vals > 0 & b_vals < 1))
+
+  # correct_dye_bias(..., method = "affine") preserves masked NAs and accepts custom anchor
+  b_aff = beta_values(correct_dye_bias(raw_masked, method = "affine"))
+  expect_equal(dim(b_aff), dim(raw$M))
+  expect_equal(unname(is.na(b_aff)), is.na(raw_masked$M) | is.na(raw_masked$U))
+  vals = b_aff[!is.na(b_aff)]
+  expect_true(all(vals > 0 & vals < 1))
+
+  b_aff_custom = beta_values(correct_dye_bias(raw_masked, method = "affine", anchor = c(0.05, 0.90)))
+  expect_equal(dim(b_aff_custom), dim(raw$M))
+  expect_false(isTRUE(all.equal(b_aff, b_aff_custom)))
+
+  expect_error(correct_dye_bias(raw, method = "unknown"))
+  expect_error(correct_dye_bias(raw, method = "affine", anchor = c(0.85, 0.10)), "anchor\\[1\\]")
 })
 
 test_that("check_sex computes normalized X and Y intensities", {
