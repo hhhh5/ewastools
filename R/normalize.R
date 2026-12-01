@@ -88,54 +88,6 @@ correct_dye_bias <- function(raw)
    return(raw)
 }
 
-#' Experimental dye-bias correction using separate regressions for A~G and T~C
-#'
-#' @param raw Output of \code{read_idats()}.
-#' @noRd
-correct_dye_bias2 = function (raw) 
-{
-   # Experimental version of dye-bias correction. I found that red~green differs for 
-   # ... G~A and C~T. They are however not independent. I have not understood this relation yet.
-   checkmate::assert_list(raw)
-   checkmate::assert_names(names(raw), must.include = c("manifest", "M", "U", "controls", "ctrlG", "ctrlR"))
-
-   i1g = raw$manifest[channel == "Grn", ]
-   i2  = raw$manifest[channel == "Both",]
-
-   Ai = raw$controls[group == "NORM_A"][order(name)]$index; Ai = raw$ctrlR[Ai, , drop = FALSE]
-   Gi = raw$controls[group == "NORM_G"][order(name)]$index; Gi = raw$ctrlG[Gi, , drop = FALSE]
-   Ti = raw$controls[group == "NORM_T"][order(name)]$index; Ti = raw$ctrlR[Ti, , drop = FALSE]
-   Ci = raw$controls[group == "NORM_C"][order(name)]$index; Ci = raw$ctrlG[Ci, , drop = FALSE]
-
-   J = ncol(raw$M)
-
-   for (j in seq_len(J)) {
-      # Regress A on G
-      x = log(Gi[, j])
-      y = log(Ai[, j])
-      keep = !is.na(y) & !is.na(x) & is.finite(x) & is.finite(y)
-      x = x[keep]
-      y = y[keep]
-      m = mblm::mblm(y ~ x, repeated = FALSE)
-
-      i = i2$index
-      raw$M[i, j] = exp(stats::coef(m)[1] + log(raw$M[i, j]) * stats::coef(m)[2])
-
-      # Regress T on C
-      x = log(Ci[, j])
-      y = log(Ti[, j])
-      keep = !is.na(y) & !is.na(x) & is.finite(x) & is.finite(y)
-      x = x[keep]
-      y = y[keep]
-      m = mblm::mblm(y ~ x, repeated = FALSE)
-
-      i = i1g$index
-      raw$U[i, j] = exp(stats::coef(m)[1] + log(raw$U[i, j]) * stats::coef(m)[2])
-      raw$M[i, j] = exp(stats::coef(m)[1] + log(raw$M[i, j]) * stats::coef(m)[2])
-   }
-
-   return(raw)
-}
 
 #' @rdname Preprocessing
 #' @export
