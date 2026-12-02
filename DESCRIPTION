@@ -10,6 +10,7 @@ Depends: R (>= 4.2.0)
 Imports: 
     checkmate,
     data.table,
+    dplyr,
     forcats,
     glue,
     graphics,
@@ -17,22 +18,21 @@ Imports:
     illuminaio,
     lubridate,
     mblm,
+    purrr,
     quadprog,
     stats,
     stringr,
     tibble,
+    tidyr,
     utils
 Suggests: 
-    dplyr,
     ENmix,
     ff,
     knitr,
     minfi,
-    purrr,
     rmarkdown,
     svd,
-    testthat (>= 3.0.0),
-    tidyr
+    testthat (>= 3.0.0)
 Encoding: UTF-8
 License: CC0
 VignetteBuilder: knitr

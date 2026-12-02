@@ -6,14 +6,14 @@
 \alias{beta_values}
 \title{Dye-bias correction and beta-values}
 \usage{
-correct_dye_bias(raw, method = c("relic", "affine"), ...)
+correct_dye_bias(raw, method = c("RELIC", "affine"), ...)
 
 beta_values(raw)
 }
 \arguments{
 \item{raw}{Output of \code{\link{read_idats}}.}
 
-\item{method}{Character string selecting the dye-bias correction method: \code{"relic"}
+\item{method}{Character string selecting the dye-bias correction method: \code{"RELIC"}
 (default) or \code{"affine"}.}
 
 \item{...}{Additional arguments passed to the selected method (e.g., \code{anchor} for

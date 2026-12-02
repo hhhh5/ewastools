@@ -22,7 +22,7 @@
 #' @name Preprocessing
 #' @rdname Preprocessing
 #' @param raw Output of \code{\link{read_idats}}.
-#' @param method Character string selecting the dye-bias correction method: \code{"relic"}
+#' @param method Character string selecting the dye-bias correction method: \code{"RELIC"}
 #'   (default) or \code{"affine"}.
 #' @param ... Additional arguments passed to the selected method (e.g., \code{anchor} for
 #'   \code{method = "affine"}).
@@ -47,13 +47,13 @@ NULL
 #' @rdname Preprocessing
 #' @export
 #' 
-correct_dye_bias <- function(raw, method = c("relic", "affine"), ...)
+correct_dye_bias <- function(raw, method = c("RELIC", "affine"), ...)
 {
    method = match.arg(method)
 
    switch(
       method,
-      relic  = correct_dye_bias_relic(raw, ...),
+      RELIC  = correct_dye_bias_relic(raw, ...),
       affine = correct_dye_bias_affine(raw, ...)
    )
 }
