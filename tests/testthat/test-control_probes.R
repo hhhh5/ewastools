@@ -46,3 +46,15 @@ testthat::test_that("sample_failure flags samples below threshold and ignores NA
   testthat::expect_true(failed_mod[1])
   testthat::expect_equal(failed_mod[2], failed[2])
 })
+
+testthat::test_that("control_metrics uses MUS probes and omits Specificity I/II on MOUSE", {
+  idat_prefix = testthat::test_path("../../../ewastools-data/MOUSE/204617710004_R01C01")
+  testthat::skip_if_not(file.exists(paste0(idat_prefix, "_Grn.idat")), "Local MOUSE IDAT not present.")
+
+  mouse = read_idats(idat_prefix, quiet = TRUE)
+  cm = control_metrics(mouse)
+
+  testthat::expect_length(cm, 17)
+  testthat::expect_false(any(grepl("^Specificity", names(cm))))
+  testthat::expect_false(sample_failure(cm))
+})

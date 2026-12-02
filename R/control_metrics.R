@@ -51,8 +51,15 @@ control_metrics = function(raw, FFPE = FALSE){
 
    # Build channel lookup helpers returning the submatrix of matching control probes
    select_probes = function(mat) {
-      function(group, pattern) {
+      function(group, pattern, species = NULL) {
          keep = controls$group == group & grepl(pattern, controls$name)
+         if (!is.null(species)) {
+            if (is.null(controls$species)) {
+               keep[] = FALSE
+            } else {
+               keep = keep & !is.na(controls$species) & controls$species == species
+            }
+         }
          if (!any(keep)) {
             stop(sprintf("No control probes matched group '%s' and pattern '%s' for platform '%s'.",
                          group, pattern, raw$platform), call. = FALSE)
@@ -229,14 +236,15 @@ CONTROL_METRICS = tibble::tribble(
    "MSA",     "Non-polymorphic Green",              5,          \(G, R, bkgG, bkgR) cmin(G("NON-POLYMORPHIC", "^NP \\([CG]\\)$")) / cmax(G("NON-POLYMORPHIC", "^NP \\([AT]\\)$")),
    "MSA",     "Non-polymorphic Red",                5,          \(G, R, bkgG, bkgR) cmin(R("NON-POLYMORPHIC", "^NP \\([AT]\\)$")) / cmax(R("NON-POLYMORPHIC", "^NP \\([CG]\\)$")),
 
-   # MOUSE (17 metrics; no Specificity I/II since only HSA probes exist on the array)
+   # MOUSE (17 metrics; sample-dependent controls restricted to species == "MUS";
+   # no Specificity I/II since only HSA probes exist on the array)
    "MOUSE",   "Restoration",                        0,          \(G, R, bkgG, bkgR) G("RESTORATION", "^Restore$") / bkgG,
-   "MOUSE",   "Bisulfite Conversion I Green",       1,          \(G, R, bkgG, bkgR) cmin(G("BISULFITE CONVERSION I", "^BS Conversion I-C[12]$")) / cmax(G("BISULFITE CONVERSION I", "^BS Conversion I-U[12]$")),
-   "MOUSE",   "Bisulfite Conversion I Green (Bkg)", 1,          \(G, R, bkgG, bkgR) bkgG / cmax(G("BISULFITE CONVERSION I", "^BS Conversion I-U[12]$")),
-   "MOUSE",   "Bisulfite Conversion I Red",         1,          \(G, R, bkgG, bkgR) cmin(R("BISULFITE CONVERSION I", "^BS Conversion I-C[45]$")) / cmax(R("BISULFITE CONVERSION I", "^BS Conversion I-U[45]$")),
-   "MOUSE",   "Bisulfite Conversion I Red (Bkg)",   1,          \(G, R, bkgG, bkgR) bkgR / cmax(R("BISULFITE CONVERSION I", "^BS Conversion I-U[45]$")),
-   "MOUSE",   "Bisulfite Conversion II",            1,          \(G, R, bkgG, bkgR) cmin(R("BISULFITE CONVERSION II", "^BS Conversion II-\\d+$")) / cmax(G("BISULFITE CONVERSION II", "^BS Conversion II-\\d+$")),
-   "MOUSE",   "Bisulfite Conversion II (Bkg)",      1,          \(G, R, bkgG, bkgR) bkgG / cmax(G("BISULFITE CONVERSION II", "^BS Conversion II-\\d+$")),
+   "MOUSE",   "Bisulfite Conversion I Green",       1,          \(G, R, bkgG, bkgR) cmin(G("BISULFITE CONVERSION I", "^BS Conversion I-(396|140)C$", "MUS")) / cmax(G("BISULFITE CONVERSION I", "^BS Conversion I-(396|140)U$", "MUS")),
+   "MOUSE",   "Bisulfite Conversion I Green (Bkg)", 1,          \(G, R, bkgG, bkgR) bkgG / cmax(G("BISULFITE CONVERSION I", "^BS Conversion I-(396|140)U$", "MUS")),
+   "MOUSE",   "Bisulfite Conversion I Red",         1,          \(G, R, bkgG, bkgR) cmin(R("BISULFITE CONVERSION I", "^BS Conversion I-(409|318|317)C$", "MUS")) / cmax(R("BISULFITE CONVERSION I", "^BS Conversion I-(409|318|317)U$", "MUS")),
+   "MOUSE",   "Bisulfite Conversion I Red (Bkg)",   1,          \(G, R, bkgG, bkgR) bkgR / cmax(R("BISULFITE CONVERSION I", "^BS Conversion I-(409|318|317)U$", "MUS")),
+   "MOUSE",   "Bisulfite Conversion II",            1,          \(G, R, bkgG, bkgR) cmin(R("BISULFITE CONVERSION II", "^BS Conversion II-(330|505|649)$", "MUS")) / cmax(G("BISULFITE CONVERSION II", "^BS Conversion II-(330|505|649)$", "MUS")),
+   "MOUSE",   "Bisulfite Conversion II (Bkg)",      1,          \(G, R, bkgG, bkgR) bkgG / cmax(G("BISULFITE CONVERSION II", "^BS Conversion II-(330|505|649)$", "MUS")),
    "MOUSE",   "Hybridization High/Medium",          1,          \(G, R, bkgG, bkgR) G("HYBRIDIZATION", "^Hyb \\(High\\)$") / G("HYBRIDIZATION", "^Hyb \\(Medium\\)$"),
    "MOUSE",   "Hybridization Medium/Low",           1,          \(G, R, bkgG, bkgR) G("HYBRIDIZATION", "^Hyb \\(Medium\\)$") / G("HYBRIDIZATION", "^Hyb \\(Low\\)$"),
    "MOUSE",   "Extension Green",                    5,          \(G, R, bkgG, bkgR) cmin(G("EXTENSION", "^Extension \\([CG]\\)$")) / cmax(G("EXTENSION", "^Extension \\([AT]\\)$")),
@@ -245,6 +253,6 @@ CONTROL_METRICS = tibble::tribble(
    "MOUSE",   "Staining Red",                       5,          \(G, R, bkgG, bkgR) R("STAINING", "^DNP \\(High\\)$") / R("STAINING", "^DNP \\(Bkg\\)$"),
    "MOUSE",   "Target Removal 1",                   1,          \(G, R, bkgG, bkgR) bkgG / G("TARGET REMOVAL", "^Target Removal 1$"),
    "MOUSE",   "Target Removal 2",                   1,          \(G, R, bkgG, bkgR) bkgG / G("TARGET REMOVAL", "^Target Removal 2$"),
-   "MOUSE",   "Non-polymorphic Green",              5,          \(G, R, bkgG, bkgR) cmin(G("NON-POLYMORPHIC", "^NP \\([CG]\\)$")) / cmax(G("NON-POLYMORPHIC", "^NP \\([AT]\\)$")),
-   "MOUSE",   "Non-polymorphic Red",                5,          \(G, R, bkgG, bkgR) cmin(R("NON-POLYMORPHIC", "^NP \\([AT]\\)$")) / cmax(R("NON-POLYMORPHIC", "^NP \\([CG]\\)$"))
+   "MOUSE",   "Non-polymorphic Green",              5,          \(G, R, bkgG, bkgR) cmin(G("NON-POLYMORPHIC", "^NP \\([CG]\\)$", "MUS")) / cmax(G("NON-POLYMORPHIC", "^NP \\([AT]\\)$", "MUS")),
+   "MOUSE",   "Non-polymorphic Red",                5,          \(G, R, bkgG, bkgR) cmin(R("NON-POLYMORPHIC", "^NP \\([AT]\\)$", "MUS")) / cmax(R("NON-POLYMORPHIC", "^NP \\([CG]\\)$", "MUS"))
 )
