@@ -115,6 +115,8 @@ cmax = function(x) if (nrow(x) == 1L) x[1, ] else apply(x, 2, max)
 # - Hybridization: synthetic targets at High/Medium/Low (5/1/0.2 pM) in IBX buffer (green channel).
 # - Extension / Staining: sample-independent controls (hairpin extension; DNP/biotin beads).
 # - Target removal: stripping efficiency after extension (low signal indicates efficient removal).
+# - Non-polymorphic: queries NP (C)/(G) vs NP (A)/(T); excludes the five channel = -99 probes
+#   `NP (G) 1..5` present on EPICv1/EPICv2/MOUSE, which produce background-level signal.
 CONTROL_METRICS = tibble::tribble(
    ~platform, ~name,                                ~threshold, ~fn,
    # 27K (15 metrics; no Restoration, BS Conversion II, Target Removal 2, or Specificity II)
@@ -178,8 +180,8 @@ CONTROL_METRICS = tibble::tribble(
    "EPICv1",  "Specificity I Red",                  1,          \(G, R, bkgG, bkgR) cmin(R("SPECIFICITY I", "^GT Mismatch [456] \\(PM\\)$")) / cmax(R("SPECIFICITY I", "^GT Mismatch [456] \\(MM\\)$")),
    "EPICv1",  "Specificity II",                     1,          \(G, R, bkgG, bkgR) cmin(R("SPECIFICITY II", "^Specificity [123]$")) / cmax(G("SPECIFICITY II", "^Specificity [123]$")),
    "EPICv1",  "Specificity II (Bkg)",               1,          \(G, R, bkgG, bkgR) bkgG / cmax(G("SPECIFICITY II", "^Specificity [123]$")),
-   "EPICv1",  "Non-polymorphic Green",              5,          \(G, R, bkgG, bkgR) cmin(G("NON-POLYMORPHIC", "^NP \\([CG]\\)( [1-5])?$")) / cmax(G("NON-POLYMORPHIC", "^NP \\([AT]\\)$")),
-   "EPICv1",  "Non-polymorphic Red",                5,          \(G, R, bkgG, bkgR) cmin(R("NON-POLYMORPHIC", "^NP \\([AT]\\)$")) / cmax(R("NON-POLYMORPHIC", "^NP \\([CG]\\)( [1-5])?$")),
+   "EPICv1",  "Non-polymorphic Green",              5,          \(G, R, bkgG, bkgR) cmin(G("NON-POLYMORPHIC", "^NP \\([CG]\\)$")) / cmax(G("NON-POLYMORPHIC", "^NP \\([AT]\\)$")),
+   "EPICv1",  "Non-polymorphic Red",                5,          \(G, R, bkgG, bkgR) cmin(R("NON-POLYMORPHIC", "^NP \\([AT]\\)$")) / cmax(R("NON-POLYMORPHIC", "^NP \\([CG]\\)$")),
 
    # EPICv2 (21 metrics; same control probe structure as EPICv1)
    "EPICv2",  "Restoration",                        0,          \(G, R, bkgG, bkgR) G("RESTORATION", "^Restore$") / bkgG,
@@ -201,8 +203,8 @@ CONTROL_METRICS = tibble::tribble(
    "EPICv2",  "Specificity I Red",                  1,          \(G, R, bkgG, bkgR) cmin(R("SPECIFICITY I", "^GT Mismatch [456] \\(PM\\)$")) / cmax(R("SPECIFICITY I", "^GT Mismatch [456] \\(MM\\)$")),
    "EPICv2",  "Specificity II",                     1,          \(G, R, bkgG, bkgR) cmin(R("SPECIFICITY II", "^Specificity [123]$")) / cmax(G("SPECIFICITY II", "^Specificity [123]$")),
    "EPICv2",  "Specificity II (Bkg)",               1,          \(G, R, bkgG, bkgR) bkgG / cmax(G("SPECIFICITY II", "^Specificity [123]$")),
-   "EPICv2",  "Non-polymorphic Green",              5,          \(G, R, bkgG, bkgR) cmin(G("NON-POLYMORPHIC", "^NP \\([CG]\\)( [1-5])?$")) / cmax(G("NON-POLYMORPHIC", "^NP \\([AT]\\)$")),
-   "EPICv2",  "Non-polymorphic Red",                5,          \(G, R, bkgG, bkgR) cmin(R("NON-POLYMORPHIC", "^NP \\([AT]\\)$")) / cmax(R("NON-POLYMORPHIC", "^NP \\([CG]\\)( [1-5])?$")),
+   "EPICv2",  "Non-polymorphic Green",              5,          \(G, R, bkgG, bkgR) cmin(G("NON-POLYMORPHIC", "^NP \\([CG]\\)$")) / cmax(G("NON-POLYMORPHIC", "^NP \\([AT]\\)$")),
+   "EPICv2",  "Non-polymorphic Red",                5,          \(G, R, bkgG, bkgR) cmin(R("NON-POLYMORPHIC", "^NP \\([AT]\\)$")) / cmax(R("NON-POLYMORPHIC", "^NP \\([CG]\\)$")),
 
    # MSA (21 metrics; Non-polymorphic has only NP (A/T/C/G))
    "MSA",     "Restoration",                        0,          \(G, R, bkgG, bkgR) G("RESTORATION", "^Restore$") / bkgG,
@@ -247,6 +249,6 @@ CONTROL_METRICS = tibble::tribble(
    "MOUSE",   "Specificity I Red",                  1,          \(G, R, bkgG, bkgR) cmin(R("SPECIFICITY I", "^GT Mismatch [456] \\(PM\\)$")) / cmax(R("SPECIFICITY I", "^GT Mismatch [456] \\(MM\\)$")),
    "MOUSE",   "Specificity II",                     1,          \(G, R, bkgG, bkgR) cmin(R("SPECIFICITY II", "^Specificity [123]$")) / cmax(G("SPECIFICITY II", "^Specificity [123]$")),
    "MOUSE",   "Specificity II (Bkg)",               1,          \(G, R, bkgG, bkgR) bkgG / cmax(G("SPECIFICITY II", "^Specificity [123]$")),
-   "MOUSE",   "Non-polymorphic Green",              5,          \(G, R, bkgG, bkgR) cmin(G("NON-POLYMORPHIC", "^NP \\([CG]\\)( [1-5])?$")) / cmax(G("NON-POLYMORPHIC", "^NP \\([AT]\\)$")),
-   "MOUSE",   "Non-polymorphic Red",                5,          \(G, R, bkgG, bkgR) cmin(R("NON-POLYMORPHIC", "^NP \\([AT]\\)$")) / cmax(R("NON-POLYMORPHIC", "^NP \\([CG]\\)( [1-5])?$"))
+   "MOUSE",   "Non-polymorphic Green",              5,          \(G, R, bkgG, bkgR) cmin(G("NON-POLYMORPHIC", "^NP \\([CG]\\)$")) / cmax(G("NON-POLYMORPHIC", "^NP \\([AT]\\)$")),
+   "MOUSE",   "Non-polymorphic Red",                5,          \(G, R, bkgG, bkgR) cmin(R("NON-POLYMORPHIC", "^NP \\([AT]\\)$")) / cmax(R("NON-POLYMORPHIC", "^NP \\([CG]\\)$"))
 )

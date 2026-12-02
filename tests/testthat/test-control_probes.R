@@ -19,6 +19,8 @@ testthat::test_that("control probe metrics return correct results", {
 
   ref = readRDS(testthat::test_path("metrics.rds"))
   testthat::expect_equal(metrics, ref)
+  testthat::expect_false(sample_failure(k450_metrics))
+  testthat::expect_false(sample_failure(epic_metrics))
 })
 
 testthat::test_that("sample_failure flags samples below threshold and ignores NAs", {
