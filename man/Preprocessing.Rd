@@ -35,11 +35,13 @@ channels. Two methods are supported:
   \item \code{"relic"} (default): an improved version of RELIC using a robust Theil-Sen
     estimator to regress the log-intensities of the red on those of the green normalization
     control probes (\code{NORM_A}/\code{NORM_T} vs. \code{NORM_G}/\code{NORM_C}).
-  \item \code{"affine"}: common-reference two-point affine rescaling based on Type I probe
-    intensity quantiles (\code{anchor}, default \code{c(0.10, 0.85)}). Maps each sample's Green
-    and Red Type I anchor quantiles onto the across-sample median Green anchors, aligning both
-    color channels within each sample while removing cross-sample offset and gain drift without
-    explicit background subtraction.
+  \item \code{"affine"}: common-reference two-point affine rescaling (\code{anchor}, default
+    \code{c(0.50, 0.85)}). For each sample and color channel, estimates a lower (offset) anchor
+    from the out-of-band intensities (\code{oobG}/\code{oobR} at quantile \code{anchor[1]}) and
+    an upper (gain) anchor from the pooled Type I in-band intensities (at quantile
+    \code{anchor[2]}), then affinely maps both channels onto the across-sample median Green
+    anchors. This corrects within-sample dye bias and cross-sample offset/gain drift
+    simultaneously without explicit background subtraction.
 }
 
 \code{beta_values()} converts the methylated (M) and unmethylated (U) intensities into
