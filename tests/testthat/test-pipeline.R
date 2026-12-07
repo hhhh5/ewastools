@@ -31,7 +31,7 @@ test_that("detectionP, detectionP.neg, mask, eval_detP_cutoffs, correct_dye_bias
     expect_true(all(is.na(raw_masked$U[high_p, 1])))
   }
 
-  # correct_dye_bias() and beta_values()
+  # correct_dye_bias() (default "affine") and beta_values()
   raw_corr = correct_dye_bias(raw)
   beta = beta_values(raw_corr)
   expect_true(is.matrix(beta))
@@ -41,13 +41,16 @@ test_that("detectionP, detectionP.neg, mask, eval_detP_cutoffs, correct_dye_bias
   b_vals = beta[!is.na(beta)]
   expect_true(all(b_vals > 0 & b_vals < 1))
 
-  # correct_dye_bias(..., method = "affine") preserves masked NAs and accepts custom anchor
-  b_aff = beta_values(correct_dye_bias(raw_masked, method = "affine"))
-  expect_equal(dim(b_aff), dim(raw$M))
-  expect_equal(unname(is.na(b_aff)), is.na(raw_masked$M) | is.na(raw_masked$U))
-  vals = b_aff[!is.na(b_aff)]
-  expect_true(all(vals > 0 & vals < 1))
+  # Both dye-bias methods preserve masked NAs and produce valid betas
+  for (m in c("affine", "RELIC")) {
+    b_m = beta_values(correct_dye_bias(raw_masked, method = m))
+    expect_equal(dim(b_m), dim(raw$M))
+    expect_equal(unname(is.na(b_m)), is.na(raw_masked$M) | is.na(raw_masked$U))
+    vals = b_m[!is.na(b_m)]
+    expect_true(all(vals > 0 & vals < 1))
+  }
 
+  b_aff = beta_values(correct_dye_bias(raw_masked, method = "affine"))
   b_aff_custom = beta_values(correct_dye_bias(raw_masked, method = "affine", anchor = c(0.25, 0.90)))
   expect_equal(dim(b_aff_custom), dim(raw$M))
   expect_false(isTRUE(all.equal(b_aff, b_aff_custom)))

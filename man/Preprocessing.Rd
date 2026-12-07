@@ -6,15 +6,15 @@
 \alias{beta_values}
 \title{Dye-bias correction and beta-values}
 \usage{
-correct_dye_bias(raw, method = c("RELIC", "affine"), ...)
+correct_dye_bias(raw, method = c("affine", "RELIC"), ...)
 
 beta_values(raw)
 }
 \arguments{
 \item{raw}{Output of \code{\link{read_idats}}.}
 
-\item{method}{Character string selecting the dye-bias correction method: \code{"RELIC"}
-(default) or \code{"affine"}.}
+\item{method}{Character string selecting the dye-bias correction method: \code{"affine"}
+(default) or \code{"RELIC"}.}
 
 \item{...}{Additional arguments passed to the selected method (e.g., \code{anchor} for
 \code{method = "affine"}).}
@@ -32,16 +32,16 @@ beta_values(raw)
 \code{correct_dye_bias()} corrects the dye bias between the red and green color
 channels. Two methods are supported:
 \itemize{
-  \item \code{"RELIC"} (default): an improved version of RELIC using a robust Theil-Sen
-    estimator to regress the log-intensities of the red on those of the green normalization
-    control probes (\code{NORM_A}/\code{NORM_T} vs. \code{NORM_G}/\code{NORM_C}).
-  \item \code{"affine"}: common-reference two-point affine rescaling (\code{anchor}, default
-    \code{c(0.50, 0.85)}). For each sample and color channel, estimates a lower (offset) anchor
-    from the out-of-band intensities (\code{oobG}/\code{oobR} at quantile \code{anchor[1]}) and
-    an upper (gain) anchor from the pooled Type I in-band intensities (at quantile
+  \item \code{"affine"} (default): common-reference two-point affine rescaling (\code{anchor},
+    default \code{c(0.50, 0.85)}). For each sample and color channel, estimates a lower (offset)
+    anchor from the out-of-band intensities (\code{oobG}/\code{oobR} at quantile \code{anchor[1]})
+    and an upper (gain) anchor from the pooled Type I in-band intensities (at quantile
     \code{anchor[2]}), then affinely maps both channels onto the across-sample median Green
     anchors. This corrects within-sample dye bias and cross-sample offset/gain drift
     simultaneously without explicit background subtraction.
+  \item \code{"RELIC"}: an improved version of RELIC using a robust Theil-Sen estimator to
+    regress the log-intensities of the red on those of the green normalization control probes
+    (\code{NORM_A}/\code{NORM_T} vs. \code{NORM_G}/\code{NORM_C}).
 }
 
 \code{beta_values()} converts the methylated (M) and unmethylated (U) intensities into
@@ -50,7 +50,7 @@ beta-values (M / (M + U)). Intensities below 1 are set to 1 before the conversio
 \note{
 On the \code{MOUSE} BeadChip, the \code{NORM_A}/\code{NORM_G}/\code{NORM_C}/\code{NORM_T}
   control probes target human (\code{HSA}) sequences and produce background-level signal on mouse
-  DNA. \code{correct_dye_bias(..., method = "relic")} emits a warning for \code{MOUSE} data;
+  DNA. \code{correct_dye_bias(..., method = "RELIC")} emits a warning for \code{MOUSE} data;
   \code{method = "affine"} uses Type I probes directly and does not depend on human normalization
   control probes.
 }
