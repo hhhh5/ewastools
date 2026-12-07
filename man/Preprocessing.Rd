@@ -32,7 +32,7 @@ beta_values(raw)
 \code{correct_dye_bias()} corrects the dye bias between the red and green color
 channels. Two methods are supported:
 \itemize{
-  \item \code{"relic"} (default): an improved version of RELIC using a robust Theil-Sen
+  \item \code{"RELIC"} (default): an improved version of RELIC using a robust Theil-Sen
     estimator to regress the log-intensities of the red on those of the green normalization
     control probes (\code{NORM_A}/\code{NORM_T} vs. \code{NORM_G}/\code{NORM_C}).
   \item \code{"affine"}: common-reference two-point affine rescaling (\code{anchor}, default
