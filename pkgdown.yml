@@ -2,9 +2,10 @@ pandoc: 3.8.3
 pkgdown: 2.2.1
 pkgdown_sha: ~
 articles:
+  benchmark_dye_bias: benchmark_dye_bias.html
   benchmark_gse250556: benchmark_gse250556.html
   exemplary_ewas: exemplary_ewas.html
-last_built: 2026-11-29T05:56Z
+last_built: 2026-12-07T03:57Z
 urls:
   reference: https://hhhh5.github.io/ewastools/reference
   article: https://hhhh5.github.io/ewastools/articles

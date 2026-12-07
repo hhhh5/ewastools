@@ -38,7 +38,6 @@ files of a particular sample need to be in the same folder.
 # `quiet=TRUE` supresses the progress bar
 # Use `on_disk = TRUE` to store data on disk (will run slower but consume less memory)
 meth = ewastools::read_idats(pheno$gsm, quiet = TRUE, on_disk = FALSE)
-## [1] 622399
 ```
 
 The entire pre-processing, including filtering by detection p-values,

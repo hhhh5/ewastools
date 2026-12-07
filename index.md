@@ -12,10 +12,12 @@ MSA and Mouse (experimental) BeadChips:
 - Estimate leukocyte composition (`estimateLC`) and epigenetic scores
   (`methylation_score`).
 
-**Read the vignette on the recommended QC workflow at
-<https://hhhh5.github.io/ewastools/articles/exemplary_ewas.html>, and
-the technical-replicate benchmark vignette at
-<https://hhhh5.github.io/ewastools/articles/benchmark_gse250556.html>.**
+**Vignettes:** - Recommended QC workflow:
+<https://hhhh5.github.io/ewastools/articles/exemplary_ewas.html> -
+Sample tracking and cell type deconvolution benchmark (`GSE250556`):
+<https://hhhh5.github.io/ewastools/articles/benchmark_gse250556.html> -
+Dye-bias correction benchmark (`GSE174422` and `GSE174390`):
+<https://hhhh5.github.io/ewastools/articles/benchmark_dye_bias.html>
 
 Package documentation is available at
 <https://hhhh5.github.io/ewastools/>.

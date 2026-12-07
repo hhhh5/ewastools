@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ewastools</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.8.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.9</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -18,7 +18,8 @@
       <ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/benchmark_gse250556.html">GSE250556 Benchmarks: Sample Tracking and Cell Type Deconvolution</a></li>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/benchmark_dye_bias.html">Benchmark: Dye bias correction</a></li>
+    <li><a class="dropdown-item" href="../articles/benchmark_gse250556.html">Benchmark: Sample tracking and Cell Type Deconvolution</a></li>
     <li><a class="dropdown-item" href="../articles/exemplary_ewas.html">Recommended Work Flow</a></li>
   </ul></li>
 <li class="active nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -37,41 +38,41 @@
     </div>
 
     <div class="section level2">
-<h2 class="pkg-version" data-toc-text="1.8.2" id="ewastools-182">ewastools 1.8.2<a class="anchor" aria-label="anchor" href="#ewastools-182"></a></h2>
+<h2 class="pkg-version" data-toc-text="1.9" id="ewastools-19">ewastools 1.9<a class="anchor" aria-label="anchor" href="#ewastools-19"></a></h2>
 <div class="section level3">
-<h3 id="new-1-8-2">New<a class="anchor" aria-label="anchor" href="#new-1-8-2"></a></h3>
-<ul><li>Add support for Infinium Methylation Screening Array (MSA) BeadChip</li>
-<li>Add a benchmark vignette using a dataset with technical replicates (GSE250556). Vignette covers sample donor identification and cell type deconvolution.</li>
+<h3 id="new-1-9">New<a class="anchor" aria-label="anchor" href="#new-1-9"></a></h3>
+<ul><li>Add <code>method = c("RELIC", "affine")</code> to <code><a href="../reference/Preprocessing.html">correct_dye_bias()</a></code>. The new <code>"affine"</code> method performs common-reference two-point affine rescaling using out-of-band (<code>oobG</code>/<code>oobR</code>) and pooled Type I intensity anchors, aligning Red/Green channels and cross-sample offset/gain drift without explicit background subtraction (works across all platforms, including <code>MOUSE</code>).</li>
+<li>Add <code><a href="../reference/fetch_gse_meta.html">fetch_gse_meta()</a></code> to download and parse sample-level metadata from GEO Series accessions.</li>
+<li>Add support for Infinium Methylation Screening Array (MSA) BeadChip.</li>
+<li>Add two benchmark vignettes: <code>benchmark_gse250556</code> (sample donor tracking and leukocyte deconvolution reproducibility on <code>GSE250556</code>) and <code>benchmark_dye_bias</code> (dye-bias correction evaluation on <code>GSE174422</code> and <code>GSE174390</code>).</li>
 </ul></div>
 <div class="section level3">
-<h3 id="fixes-1-8-2">Fixes<a class="anchor" aria-label="anchor" href="#fixes-1-8-2"></a></h3>
-<ul><li>Replace <code><a href="https://rdrr.io/pkg/ff/man/is.ff.html" class="external-link">ff::is.ff()</a></code> calls with <code>inherits(..., "ff")</code> so in-memory workflows no longer fail if the optional package <code>ff</code> is not installed.</li>
-<li>Fix <code>call_genotypes(..., learn = TRUE)</code>, which previously failed in <code>eBeta()</code> due to checking an undefined <code>weights</code> variable</li>
-<li>Anonymized IDATs with missing/empty <code>RunInfo</code> previously errored on <code>nrow(red$RunInfo) &gt; 1</code>
-</li>
-<li>Zero-bead out-of-band intensities (<code>oobG</code>/<code>oobR</code>) are assigned <code>NA</code> instead being left as <code>0</code>
-</li>
+<h3 id="fixes-1-9">Fixes<a class="anchor" aria-label="anchor" href="#fixes-1-9"></a></h3>
+<ul><li>Fix <code><a href="../reference/control_metrics.html">control_metrics()</a></code> <code>Non-polymorphic Green</code>/<code>Red</code> on <code>EPICv1</code>, <code>EPICv2</code>, and <code>MOUSE</code> by excluding the five <code>channel = -99</code> probes (<code>NP (G) 1..5</code>), which produced background-level signal and caused false QC failures.</li>
+<li>Fix <code><a href="../reference/control_metrics.html">control_metrics()</a></code> on <code>MOUSE</code> BeadChips: restrict sample-dependent controls (<code>Bisulfite Conversion I/II</code>, <code>Non-polymorphic</code>) to mouse-specific (<code>species == "MUS"</code>) probes and omit the <code>HSA</code>-only <code>Specificity I</code>/<code>II</code> metrics (17 metrics total).</li>
+<li>Replace <code><a href="https://rdrr.io/pkg/ff/man/is.ff.html" class="external-link">ff::is.ff()</a></code> calls with <code>inherits(..., "ff")</code> so in-memory workflows no longer fail if the optional package <code>ff</code> is not installed.</li>
+<li>Fix <code>call_genotypes(..., learn = TRUE)</code>, which previously failed in <code>eBeta()</code> due to checking an undefined <code>weights</code> variable.</li>
+<li>Anonymized IDATs with missing/empty <code>RunInfo</code> previously errored on <code>nrow(red$RunInfo) &gt; 1</code>.</li>
+<li>Zero-bead out-of-band intensities (<code>oobG</code>/<code>oobR</code>) are assigned <code>NA</code> instead of being left as <code>0</code>.</li>
 <li>Extracting <code>sample_id</code> via <code>strsplit(..., "/")</code> failed on Windows backslash paths. It now uses <code><a href="https://rdrr.io/r/base/basename.html" class="external-link">basename()</a></code>.</li>
 <li>Fix order of calling pre-processing functions in <code>exemplary_ewas</code>: <code><a href="../reference/check_sex.html">check_sex()</a></code> should be called before <code><a href="../reference/detectionP.html">mask()</a></code>.</li>
-<li>Use <code>log10(0.01)</code> threshold instead of <code>0.01</code> in <code><a href="../reference/detectionP.html">detectionP.neg()</a></code>
-</li>
+<li>Use <code>log10(0.01)</code> threshold instead of <code>0.01</code> in <code><a href="../reference/detectionP.html">detectionP.neg()</a></code>.</li>
 <li>Fix <code><a href="../reference/MethylationScores.html">methylation_score()</a></code> in case of missing probes: previously, <code>NA</code>s caused errors for on-disk (<code>ff</code>) matrices, and samples with no observed model probes silently returned the bare model intercept instead of <code>NA</code>.</li>
-<li>Fix single-sample / single-sex dimension dropping (<code>drop = FALSE</code>) in <code><a href="../reference/detectionP.html">eval_detP_cutoffs()</a></code>, <code><a href="../reference/detectionP.html">detectionP.minfi()</a></code>, and <code>correct_dye_bias2()</code>
-</li>
-<li>Fix <code><a href="../reference/drop_samples.html">drop_samples()</a></code> when passing an empty index (<code>integer(0)</code>, e.g. when no samples fail QC). This previously dropped all samples instead of keeping them</li>
+<li>Fix single-sample / single-sex dimension dropping (<code>drop = FALSE</code>) in <code><a href="../reference/detectionP.html">eval_detP_cutoffs()</a></code> and <code><a href="../reference/detectionP.html">detectionP.minfi()</a></code>.</li>
+<li>Fix <code><a href="../reference/drop_samples.html">drop_samples()</a></code> when passing an empty index (<code>integer(0)</code>, e.g. when no samples fail QC). This previously dropped all samples instead of keeping them.</li>
 <li>Fix <code><a href="../reference/control_metrics.html">control_metrics()</a></code> bisulfite conversion I probe selection across platforms: include <code>C3</code>/<code>U3</code> on <code>27K</code>/<code>450K</code>, and adjust <code>EPICv1</code>/<code>EPICv2</code> red-channel probes to <code>C3</code>–<code>C5</code>/<code>U3</code>–<code>U5</code> following Illumina’s shifted numbering.</li>
 <li>Detect BeadChip platforms in <code><a href="../reference/read_idats.html">read_idats()</a></code> using <code>nSNPsRead</code> feature-count ranges rather than exact counts, supporting early/variant <code>EPICv1</code> and <code>MOUSE</code> IDATs.</li>
-<li>Warn in <code><a href="../reference/Preprocessing.html">correct_dye_bias()</a></code> on <code>MOUSE</code> BeadChips, whose normalization control probes target human (<code>HSA</code>) sequences and sit at background noise on mouse DNA.</li>
+<li>Warn in <code>correct_dye_bias(..., method = "RELIC")</code> on <code>MOUSE</code> BeadChips, whose normalization control probes target human (<code>HSA</code>) sequences and sit at background noise on mouse DNA.</li>
 </ul></div>
 <div class="section level3">
-<h3 id="improvements-1-8-2">Improvements<a class="anchor" aria-label="anchor" href="#improvements-1-8-2"></a></h3>
-<ul><li>Reduce memory usage by loading platform manifests lazily from <code>inst/extdata/</code> and caching prepared tables in memory</li>
-<li>Move reference tables and methylation score weights from <code>data/</code> to <code>inst/extdata/</code> and read gestational-age model intercepts directly from the score CSVs</li>
-<li>Refactor <code><a href="../reference/control_metrics.html">control_metrics()</a></code> into a declarative per-platform specification table</li>
-<li>Pre-knit vignettes so that package/website builds do not re-download large GEO datasets</li>
-<li>Improved <code><a href="../reference/read_idats.html">read_idats()</a></code> performance by caching bead address matching and manifest channel subsets across samples with identical <code>MidBlock</code> ordering</li>
-<li>Standardize argument validation across exported functions using <code>checkmate</code>
-</li>
+<h3 id="improvements-1-9">Improvements<a class="anchor" aria-label="anchor" href="#improvements-1-9"></a></h3>
+<ul><li>Remove experimental <code>correct_dye_bias2()</code>.</li>
+<li>Reduce memory usage by loading platform manifests lazily from <code>inst/extdata/</code> and caching prepared tables in memory.</li>
+<li>Move reference tables and methylation score weights from <code>data/</code> to <code>inst/extdata/</code> and read gestational-age model intercepts directly from the score CSVs.</li>
+<li>Refactor <code><a href="../reference/control_metrics.html">control_metrics()</a></code> into a declarative per-platform specification table.</li>
+<li>Pre-knit vignettes so that package/website builds do not re-download large GEO datasets.</li>
+<li>Improve <code><a href="../reference/read_idats.html">read_idats()</a></code> performance by caching bead address matching and manifest channel subsets across samples with identical <code>MidBlock</code> ordering.</li>
+<li>Standardize argument validation across exported functions using <code>checkmate</code>.</li>
 <li>Expand unit tests (testthat edition 3) covering QC, preprocessing, genotyping, deconvolution, and methylation score pipeline, and add GitHub Actions <code>R CMD check</code> workflow.</li>
 <li>Update package license to CC0 1.0 Universal.</li>
 </ul></div>

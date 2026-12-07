@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ewastools</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.8.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.9</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -32,7 +32,8 @@
 <li class="active nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><a class="dropdown-item" href="../articles/benchmark_gse250556.html">GSE250556 Benchmarks: Sample Tracking and Cell Type Deconvolution</a></li>
+<li><a class="dropdown-item" href="../articles/benchmark_dye_bias.html">Benchmark: Dye bias correction</a></li>
+    <li><a class="dropdown-item" href="../articles/benchmark_gse250556.html">Benchmark: Sample tracking and Cell Type Deconvolution</a></li>
     <li><a class="dropdown-item" href="../articles/exemplary_ewas.html">Recommended Work Flow</a></li>
   </ul>
 </li>
@@ -59,7 +60,7 @@
                         <h4 data-toc-skip class="author">Jonathan
 Heiss</h4>
             
-            <h4 data-toc-skip class="date">2026-11-26</h4>
+            <h4 data-toc-skip class="date">2026-12-06</h4>
       
 
       <div class="d-none name"><code>exemplary_ewas.Rmd</code></div>
@@ -101,8 +102,7 @@ folder.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># `quiet=TRUE` supresses the progress bar</span></span>
 <span><span class="co"># Use `on_disk = TRUE` to store data on disk (will run slower but consume less memory)</span></span>
-<span><span class="va">meth</span> <span class="op">=</span> <span class="fu">ewastools</span><span class="fu">::</span><span class="fu"><a href="../reference/read_idats.html">read_idats</a></span><span class="op">(</span><span class="va">pheno</span><span class="op">$</span><span class="va">gsm</span>, quiet <span class="op">=</span> <span class="cn">TRUE</span>, on_disk <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
-<span><span class="co">## [1] 622399</span></span></code></pre></div>
+<span><span class="va">meth</span> <span class="op">=</span> <span class="fu">ewastools</span><span class="fu">::</span><span class="fu"><a href="../reference/read_idats.html">read_idats</a></span><span class="op">(</span><span class="va">pheno</span><span class="op">$</span><span class="va">gsm</span>, quiet <span class="op">=</span> <span class="cn">TRUE</span>, on_disk <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
 <p>The entire pre-processing, including filtering by detection p-values,
 dye-bias correction and conversion into beta-values, can be done in one
 line …</p>

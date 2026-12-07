@@ -1,6 +1,7 @@
 <urlset xmlns = 'http://www.sitemaps.org/schemas/sitemap/0.9'>
 <url><loc>https://hhhh5.github.io/ewastools/404.html</loc></url>
 <url><loc>https://hhhh5.github.io/ewastools/LICENSE.html</loc></url>
+<url><loc>https://hhhh5.github.io/ewastools/articles/benchmark_dye_bias.html</loc></url>
 <url><loc>https://hhhh5.github.io/ewastools/articles/benchmark_gse250556.html</loc></url>
 <url><loc>https://hhhh5.github.io/ewastools/articles/exemplary_ewas.html</loc></url>
 <url><loc>https://hhhh5.github.io/ewastools/articles/index.html</loc></url>
@@ -16,6 +17,7 @@
 <url><loc>https://hhhh5.github.io/ewastools/reference/control_metrics.html</loc></url>
 <url><loc>https://hhhh5.github.io/ewastools/reference/detectionP.html</loc></url>
 <url><loc>https://hhhh5.github.io/ewastools/reference/drop_samples.html</loc></url>
+<url><loc>https://hhhh5.github.io/ewastools/reference/fetch_gse_meta.html</loc></url>
 <url><loc>https://hhhh5.github.io/ewastools/reference/index.html</loc></url>
 <url><loc>https://hhhh5.github.io/ewastools/reference/read_idats.html</loc></url>
 </urlset>

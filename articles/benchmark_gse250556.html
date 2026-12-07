@@ -4,12 +4,12 @@
 <meta charset="UTF-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<title>GSE250556 Benchmarks: Sample Tracking and Cell Type Deconvolution • ewastools</title>
+<title>Benchmark: Sample tracking and Cell Type Deconvolution • ewastools</title>
 <script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
-<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="GSE250556 Benchmarks: Sample Tracking and Cell Type Deconvolution">
+<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Benchmark: Sample tracking and Cell Type Deconvolution">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ewastools</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.8.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.9</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -32,7 +32,8 @@
 <li class="active nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><a class="dropdown-item" href="../articles/benchmark_gse250556.html">GSE250556 Benchmarks: Sample Tracking and Cell Type Deconvolution</a></li>
+<li><a class="dropdown-item" href="../articles/benchmark_dye_bias.html">Benchmark: Dye bias correction</a></li>
+    <li><a class="dropdown-item" href="../articles/benchmark_gse250556.html">Benchmark: Sample tracking and Cell Type Deconvolution</a></li>
     <li><a class="dropdown-item" href="../articles/exemplary_ewas.html">Recommended Work Flow</a></li>
   </ul>
 </li>
@@ -55,11 +56,11 @@
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
 
-      <h1>GSE250556 Benchmarks: Sample Tracking and Cell Type Deconvolution</h1>
+      <h1>Benchmark: Sample tracking and Cell Type Deconvolution</h1>
                         <h4 data-toc-skip class="author">Jonathan
 Heiss</h4>
             
-            <h4 data-toc-skip class="date">2026-11-26</h4>
+            <h4 data-toc-skip class="date">2026-12-06</h4>
       
 
       <div class="d-none name"><code>benchmark_gse250556.Rmd</code></div>
@@ -67,77 +68,69 @@ Heiss</h4>
 
     
     
-<p>This vignette demonstrates two key quality control benchmarks using
-the public dataset <strong>GSE250556</strong>, which contains repeated
+<p>This vignette demonstrates two quality control benchmarks using the
+public dataset <strong>GSE250556</strong>, which contains repeated
 technical replicates across multiple subjects:</p>
-<ol style="list-style-type: decimal">
+<ul>
 <li>
 <strong>Sample Tracking and Mix-up Detection:</strong> Inferring
-donor identity from SNP probes to verify concordance between metadata
-annotations and genetic fingerprints (<code><a href="../reference/call_genotypes.html">call_genotypes()</a></code>,
+donor identity from SNP probes to verify concordance between records and
+genetic fingerprints (<code><a href="../reference/call_genotypes.html">call_genotypes()</a></code>,
 <code><a href="../reference/check_snp_agreement.html">enumerate_sample_donors()</a></code>).</li>
 <li>
 <strong>Cell Type Deconvolution Reproducibility:</strong> Assessing
 the consistency of leukocyte composition estimation
-(<code><a href="../reference/cell_composition.html">estimateLC()</a></code>) across technical replicates of the same
-individual.</li>
-</ol>
+(<code><a href="../reference/cell_composition.html">estimateLC()</a></code>) across technical replicates.</li>
+</ul>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://hhhh5.github.io/ewastools/">ewastools</a></span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"dplyr"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"tidyr"</span><span class="op">)</span></span>
-<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ggplot2.tidyverse.org" class="external-link">ggplot2</a></span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ggplot2.tidyverse.org" class="external-link">ggplot2</a></span><span class="op">)</span></span></code></pre></div>
+<div class="section level2">
+<h2 id="helper-for-downloading-raw-idats">Helper for downloading raw IDATs<a class="anchor" aria-label="anchor" href="#helper-for-downloading-raw-idats"></a>
+</h2>
+<p>Download/parse sample metadata from GEO and download the .idats from
+GEO if not already present.</p>
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># Reuse local ewastools-data directory when pre-compiling inside vignettes/</span></span>
+<span><span class="va">data_root</span> <span class="op">=</span> <span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/files2.html" class="external-link">dir.exists</a></span><span class="op">(</span><span class="st">"../../ewastools-data/GSE250556_RAW"</span><span class="op">)</span><span class="op">)</span> <span class="st">"../../ewastools-data"</span> <span class="kw">else</span> <span class="st">"."</span></span>
+<span></span>
+<span><span class="va">download_geo_idats</span> <span class="op">=</span> <span class="kw">function</span><span class="op">(</span><span class="va">acc</span>, <span class="va">root</span> <span class="op">=</span> <span class="va">data_root</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">out_dir</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">root</span>, <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="va">acc</span>, <span class="st">"_RAW"</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/files2.html" class="external-link">dir.create</a></span><span class="op">(</span><span class="va">out_dir</span>, showWarnings <span class="op">=</span> <span class="cn">FALSE</span>, recursive <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span>  <span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.files.html" class="external-link">list.files</a></span><span class="op">(</span><span class="va">out_dir</span>, pattern <span class="op">=</span> <span class="st">"\\.idat(\\.gz)?$"</span><span class="op">)</span><span class="op">)</span> <span class="op">==</span> <span class="fl">0L</span><span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="va">tar_file</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">out_dir</span>, <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="va">acc</span>, <span class="st">"_RAW.tar"</span><span class="op">)</span><span class="op">)</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">options</a></span><span class="op">(</span>timeout <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fl">3600</span>, <span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">getOption</a></span><span class="op">(</span><span class="st">"timeout"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/utils/download.file.html" class="external-link">download.file</a></span><span class="op">(</span></span>
+<span>      <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"https://www.ncbi.nlm.nih.gov/geo/download/?acc=%s&amp;format=file"</span>, <span class="va">acc</span><span class="op">)</span>,</span>
+<span>      method <span class="op">=</span> <span class="st">"libcurl"</span>, destfile <span class="op">=</span> <span class="va">tar_file</span>, mode <span class="op">=</span> <span class="st">"wb"</span><span class="op">)</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/utils/untar.html" class="external-link">untar</a></span><span class="op">(</span><span class="va">tar_file</span>, exdir <span class="op">=</span> <span class="va">out_dir</span><span class="op">)</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/files.html" class="external-link">file.remove</a></span><span class="op">(</span><span class="va">tar_file</span><span class="op">)</span></span>
+<span>  <span class="op">}</span></span>
+<span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/list.files.html" class="external-link">list.files</a></span><span class="op">(</span><span class="va">out_dir</span>, pattern <span class="op">=</span> <span class="st">"_Grn\\.idat(\\.gz)?$"</span>, full.names <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>    <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span>path <span class="op">=</span> <span class="va">_</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>    <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span></span>
+<span>      path <span class="op">=</span> <span class="fu">stringr</span><span class="fu">::</span><span class="fu"><a href="https://stringr.tidyverse.org/reference/str_remove.html" class="external-link">str_remove</a></span><span class="op">(</span><span class="va">path</span>, <span class="st">"_Grn\\.idat(\\.gz)?$"</span><span class="op">)</span>,</span>
+<span>      gsm  <span class="op">=</span> <span class="fu">stringr</span><span class="fu">::</span><span class="fu"><a href="https://stringr.tidyverse.org/reference/str_extract.html" class="external-link">str_extract</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/basename.html" class="external-link">basename</a></span><span class="op">(</span><span class="va">path</span><span class="op">)</span>, <span class="st">"^GSM\\d+"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">}</span></span></code></pre></div>
+<hr>
+</div>
 <div class="section level2">
 <h2 id="data-preparation">Data Preparation<a class="anchor" aria-label="anchor" href="#data-preparation"></a>
 </h2>
-<p>We first download the raw IDAT files from GEO and then retrieve the
-sample metadata. GEO provides all supplementary files of a series as a
-single tar archive (<code>GSE250556_RAW.tar</code>) containing the
-gzipped IDAT files, which <code><a href="../reference/read_idats.html">read_idats()</a></code> can import directly
-without decompressing them.</p>
-<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">data_dir</span> <span class="op">=</span> <span class="st">"GSE250556_RAW"</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/files2.html" class="external-link">dir.create</a></span><span class="op">(</span><span class="va">data_dir</span>, showWarnings <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># Download and unpack the archive of raw IDAT files (~1.1 GB)</span></span>
-<span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.files.html" class="external-link">list.files</a></span><span class="op">(</span><span class="va">data_dir</span>, pattern <span class="op">=</span> <span class="st">"\\.idat(\\.gz)?$"</span><span class="op">)</span><span class="op">)</span> <span class="op">==</span> <span class="fl">0</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="va">tar_file</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">data_dir</span>, <span class="st">"GSE250556_RAW.tar"</span><span class="op">)</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">options</a></span><span class="op">(</span>timeout <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fl">3600</span>, <span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">getOption</a></span><span class="op">(</span><span class="st">"timeout"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="co"># large file</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/utils/download.file.html" class="external-link">download.file</a></span><span class="op">(</span></span>
-<span>    <span class="st">"https://www.ncbi.nlm.nih.gov/geo/download/?acc=GSE250556&amp;format=file"</span>,</span>
-<span>    method <span class="op">=</span> <span class="st">"libcurl"</span>, destfile <span class="op">=</span> <span class="va">tar_file</span>,</span>
-<span>    mode <span class="op">=</span> <span class="st">"wb"</span><span class="op">)</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/utils/untar.html" class="external-link">untar</a></span><span class="op">(</span><span class="va">tar_file</span>, exdir <span class="op">=</span> <span class="va">data_dir</span><span class="op">)</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/files.html" class="external-link">file.remove</a></span><span class="op">(</span><span class="va">tar_file</span><span class="op">)</span> <span class="co"># delete the archive to save disk space</span></span>
-<span><span class="op">}</span></span>
-<span><span class="co">#&gt; [1] TRUE</span></span></code></pre></div>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># 1. Fetch metadata from GEO</span></span>
-<span><span class="va">pheno_url</span> <span class="op">=</span> <span class="st">"https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE250556&amp;targ=gsm&amp;form=text&amp;view=brief"</span></span>
-<span><span class="va">pheno</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/readLines.html" class="external-link">readLines</a></span><span class="op">(</span><span class="va">pheno_url</span><span class="op">)</span></span>
-<span><span class="va">pheno</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/split.html" class="external-link">split</a></span><span class="op">(</span><span class="va">pheno</span>, <span class="fu"><a href="https://rdrr.io/r/base/cumsum.html" class="external-link">cumsum</a></span><span class="op">(</span><span class="fu">stringr</span><span class="fu">::</span><span class="fu"><a href="https://stringr.tidyverse.org/reference/str_detect.html" class="external-link">str_detect</a></span><span class="op">(</span><span class="va">pheno</span>, <span class="st">"^\\^SAMPLE = GSM"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">pheno</span><span class="op">)</span> <span class="op">=</span> <span class="fu">purrr</span><span class="fu">::</span><span class="fu"><a href="https://purrr.tidyverse.org/reference/map.html" class="external-link">map_chr</a></span><span class="op">(</span><span class="va">pheno</span>, <span class="fl">1</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">stringr</span><span class="fu">::</span><span class="fu"><a href="https://stringr.tidyverse.org/reference/str_extract.html" class="external-link">str_extract</a></span><span class="op">(</span><span class="st">"GSM\\d+"</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">idats_556</span> <span class="op">=</span> <span class="fu">download_geo_idats</span><span class="op">(</span><span class="st">"GSE250556"</span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">pheno_df</span> <span class="op">=</span> <span class="va">pheno</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">purrr</span><span class="fu">::</span><span class="fu"><a href="https://purrr.tidyverse.org/reference/map.html" class="external-link">map</a></span><span class="op">(</span><span class="fu">tibble</span><span class="fu">::</span><span class="va"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span>.id <span class="op">=</span> <span class="st">"gsm"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">tidyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyr.tidyverse.org/reference/separate_wider_delim.html" class="external-link">separate_wider_delim</a></span><span class="op">(</span><span class="fl">2</span>, delim <span class="op">=</span> <span class="st">" = "</span>, names <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"var"</span>, <span class="st">"val"</span><span class="op">)</span>,</span>
-<span>    too_many <span class="op">=</span> <span class="st">"merge"</span>, too_few <span class="op">=</span> <span class="st">"align_start"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">var</span> <span class="op">==</span> <span class="st">"!Sample_title"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>subject_id <span class="op">=</span> <span class="fu">stringr</span><span class="fu">::</span><span class="fu"><a href="https://stringr.tidyverse.org/reference/str_extract.html" class="external-link">str_extract</a></span><span class="op">(</span><span class="va">val</span>, <span class="st">"subject[A-Z]"</span><span class="op">)</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># 2. Find local IDAT files</span></span>
-<span><span class="va">idats</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.files.html" class="external-link">list.files</a></span><span class="op">(</span><span class="va">data_dir</span>, pattern <span class="op">=</span> <span class="st">"_Grn\\.idat(\\.gz)?$"</span>, full.names <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
-<span><span class="va">files_df</span> <span class="op">=</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span></span>
-<span>  prefix <span class="op">=</span> <span class="fu">stringr</span><span class="fu">::</span><span class="fu"><a href="https://stringr.tidyverse.org/reference/str_remove.html" class="external-link">str_remove</a></span><span class="op">(</span><span class="va">idats</span>, <span class="st">"_Grn\\.idat(\\.gz)?$"</span><span class="op">)</span>,</span>
-<span>  gsm <span class="op">=</span> <span class="fu">stringr</span><span class="fu">::</span><span class="fu"><a href="https://stringr.tidyverse.org/reference/str_extract.html" class="external-link">str_extract</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/basename.html" class="external-link">basename</a></span><span class="op">(</span><span class="va">prefix</span><span class="op">)</span>, <span class="st">"^GSM\\d+"</span><span class="op">)</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># Merge metadata with local files</span></span>
-<span><span class="va">pheno_df</span> <span class="op">=</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate-joins.html" class="external-link">inner_join</a></span><span class="op">(</span><span class="va">pheno_df</span>, <span class="va">files_df</span>, by <span class="op">=</span> <span class="st">"gsm"</span>, unmatched <span class="op">=</span> <span class="st">"error"</span><span class="op">)</span></span></code></pre></div>
+<span><span class="va">meta_556</span> <span class="op">=</span> <span class="st">"GSE250556"</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">ewastools</span><span class="fu">::</span><span class="fu"><a href="../reference/fetch_gse_meta.html">fetch_gse_meta</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span></span>
+<span>    <span class="va">gsm</span>,</span>
+<span>    subject_id <span class="op">=</span> <span class="fu">stringr</span><span class="fu">::</span><span class="fu"><a href="https://stringr.tidyverse.org/reference/str_extract.html" class="external-link">str_extract</a></span><span class="op">(</span><span class="va">title</span>, <span class="st">"subject[A-Z]"</span><span class="op">)</span>,</span>
+<span>    .keep <span class="op">=</span> <span class="st">"none"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate-joins.html" class="external-link">inner_join</a></span><span class="op">(</span><span class="va">idats_556</span>, unmatched <span class="op">=</span> <span class="st">"error"</span><span class="op">)</span></span></code></pre></div>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># 3. Read IDAT files</span></span>
-<span><span class="va">meth</span> <span class="op">=</span> <span class="fu">ewastools</span><span class="fu">::</span><span class="fu"><a href="../reference/read_idats.html">read_idats</a></span><span class="op">(</span><span class="va">pheno_df</span><span class="op">$</span><span class="va">prefix</span>, quiet <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] 1051943</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="va">raw_556</span> <span class="op">=</span> <span class="va">meta_556</span><span class="op">$</span><span class="va">path</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">ewastools</span><span class="fu">::</span><span class="fu"><a href="../reference/read_idats.html">read_idats</a></span><span class="op">(</span>quiet <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
+<hr>
 </div>
 <div class="section level2">
 <h2 id="benchmark-1-sample-tracking-and-mix-up-detection">Benchmark 1: Sample Tracking and Mix-up Detection<a class="anchor" aria-label="anchor" href="#benchmark-1-sample-tracking-and-mix-up-detection"></a>
@@ -145,34 +138,57 @@ without decompressing them.</p>
 <p>Illumina DNA methylation microarrays contain a panel of SNP (single
 nucleotide polymorphism) probes (prefixed with <code>rs</code>). These
 probes can be used to call genotypes and verify that samples collected
-from the same individual indeed share the same genetic profile.</p>
+from the same individual share the same genetic profile.</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Identify SNP probes in manifest</span></span>
-<span><span class="va">snps</span> <span class="op">=</span> <span class="va">meth</span><span class="op">$</span><span class="va">manifest</span><span class="op">$</span><span class="va">index</span><span class="op">[</span><span class="va">meth</span><span class="op">$</span><span class="va">manifest</span><span class="op">$</span><span class="va">probe_type</span> <span class="op">==</span> <span class="st">"rs"</span><span class="op">]</span></span>
+<span><span class="va">snps</span> <span class="op">=</span> <span class="va">raw_556</span><span class="op">$</span><span class="va">manifest</span><span class="op">$</span><span class="va">index</span><span class="op">[</span><span class="va">raw_556</span><span class="op">$</span><span class="va">manifest</span><span class="op">$</span><span class="va">probe_type</span> <span class="op">==</span> <span class="st">"rs"</span><span class="op">]</span></span>
 <span></span>
 <span><span class="co"># Calculate beta values for SNPs</span></span>
-<span><span class="va">M_snps</span> <span class="op">=</span> <span class="va">meth</span><span class="op">$</span><span class="va">M</span><span class="op">[</span><span class="va">snps</span>, , drop <span class="op">=</span> <span class="cn">FALSE</span><span class="op">]</span></span>
-<span><span class="va">U_snps</span> <span class="op">=</span> <span class="va">meth</span><span class="op">$</span><span class="va">U</span><span class="op">[</span><span class="va">snps</span>, , drop <span class="op">=</span> <span class="cn">FALSE</span><span class="op">]</span></span>
+<span><span class="va">M_snps</span> <span class="op">=</span> <span class="va">raw_556</span><span class="op">$</span><span class="va">M</span><span class="op">[</span><span class="va">snps</span>, , drop <span class="op">=</span> <span class="cn">FALSE</span><span class="op">]</span></span>
+<span><span class="va">U_snps</span> <span class="op">=</span> <span class="va">raw_556</span><span class="op">$</span><span class="va">U</span><span class="op">[</span><span class="va">snps</span>, , drop <span class="op">=</span> <span class="cn">FALSE</span><span class="op">]</span></span>
 <span><span class="va">beta_snps</span> <span class="op">=</span> <span class="va">M_snps</span> <span class="op">/</span> <span class="op">(</span><span class="va">M_snps</span> <span class="op">+</span> <span class="va">U_snps</span> <span class="op">+</span> <span class="fl">100</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Call genotypes and cluster samples by shared donor profile</span></span>
 <span><span class="va">genotypes</span> <span class="op">=</span> <span class="fu">ewastools</span><span class="fu">::</span><span class="fu"><a href="../reference/call_genotypes.html">call_genotypes</a></span><span class="op">(</span><span class="va">beta_snps</span>, learn <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
-<span><span class="va">pheno_df</span><span class="op">$</span><span class="va">donor_id</span> <span class="op">=</span> <span class="fu">ewastools</span><span class="fu">::</span><span class="fu"><a href="../reference/check_snp_agreement.html">enumerate_sample_donors</a></span><span class="op">(</span><span class="va">genotypes</span><span class="op">)</span></span>
+<span><span class="va">meta_556</span><span class="op">$</span><span class="va">donor_id</span> <span class="op">=</span> <span class="fu">ewastools</span><span class="fu">::</span><span class="fu"><a href="../reference/check_snp_agreement.html">enumerate_sample_donors</a></span><span class="op">(</span><span class="va">genotypes</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Verify mapping between metadata subjects and methylation-inferred donors</span></span>
-<span><span class="va">pheno_df</span> <span class="op">|&gt;</span></span>
+<span><span class="va">meta_556</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/count.html" class="external-link">count</a></span><span class="op">(</span><span class="va">subject_id</span>, <span class="va">donor_id</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; # A tibble: 4 × 3</span></span>
-<span><span class="co">#&gt;   subject_id donor_id     n</span></span>
-<span><span class="co">#&gt;   &lt;chr&gt;         &lt;dbl&gt; &lt;int&gt;</span></span>
-<span><span class="co">#&gt; 1 subjectA          1    16</span></span>
-<span><span class="co">#&gt; 2 subjectB          2    16</span></span>
-<span><span class="co">#&gt; 3 subjectC          3    16</span></span>
-<span><span class="co">#&gt; 4 subjectD          4    16</span></span></code></pre></div>
+<span>  <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
+<table class="table">
+<thead><tr class="header">
+<th align="left">subject_id</th>
+<th align="right">donor_id</th>
+<th align="right">n</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td align="left">subjectA</td>
+<td align="right">1</td>
+<td align="right">16</td>
+</tr>
+<tr class="even">
+<td align="left">subjectB</td>
+<td align="right">2</td>
+<td align="right">16</td>
+</tr>
+<tr class="odd">
+<td align="left">subjectC</td>
+<td align="right">3</td>
+<td align="right">16</td>
+</tr>
+<tr class="even">
+<td align="left">subjectD</td>
+<td align="right">4</td>
+<td align="right">16</td>
+</tr>
+</tbody>
+</table>
 <p>As shown in the table above, all replicates for each subject group
 together into a unique inferred donor ID, confirming that there were no
 sample mislabelings or mix-ups.</p>
+<hr>
 </div>
 <div class="section level2">
 <h2 id="benchmark-2-reproducibility-of-cell-type-deconvolution">Benchmark 2: Reproducibility of Cell Type Deconvolution<a class="anchor" aria-label="anchor" href="#benchmark-2-reproducibility-of-cell-type-deconvolution"></a>
@@ -183,75 +199,185 @@ from DNA methylation profiles. Across technical replicates of the same
 biological sample, cell type estimates should show high consistency and
 minimal variance.</p>
 <div class="section level3">
-<h3 id="pre-processing">Pre-processing<a class="anchor" aria-label="anchor" href="#pre-processing"></a>
+<h3 id="pre-processing-and-leukocyte-composition">Pre-processing and Leukocyte Composition<a class="anchor" aria-label="anchor" href="#pre-processing-and-leukocyte-composition"></a>
 </h3>
-<p>Before cell type estimation, we apply detection p-value masking and
-dye-bias correction:</p>
+<p>Before estimating cell proportions (<code>ref = "HRS"</code>), we
+apply detection p-value masking and dye-bias correction:</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">beta_full</span> <span class="op">=</span> <span class="va">meth</span> <span class="op">|&gt;</span></span>
+<code class="sourceCode R"><span><span class="va">LC</span> <span class="op">=</span> <span class="va">raw_556</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">ewastools</span><span class="fu">::</span><span class="fu"><a href="../reference/detectionP.html">detectionP</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">ewastools</span><span class="fu">::</span><span class="fu"><a href="../reference/detectionP.html">mask</a></span><span class="op">(</span><span class="fl">0.01</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">ewastools</span><span class="fu">::</span><span class="fu"><a href="../reference/Preprocessing.html">correct_dye_bias</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">ewastools</span><span class="fu">::</span><span class="fu"><a href="../reference/Preprocessing.html">beta_values</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-</div>
-<div class="section level3">
-<h3 id="estimating-leukocyte-composition">Estimating Leukocyte Composition<a class="anchor" aria-label="anchor" href="#estimating-leukocyte-composition"></a>
-</h3>
-<p>We estimate cell proportions using the reference dataset for blood
-(<code>ref = "HRS"</code>):</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">LC</span> <span class="op">=</span> <span class="fu">ewastools</span><span class="fu">::</span><span class="fu"><a href="../reference/cell_composition.html">estimateLC</a></span><span class="op">(</span><span class="va">beta_full</span>, ref <span class="op">=</span> <span class="st">"HRS"</span><span class="op">)</span></span>
-<span><span class="va">pheno_df</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span><span class="va">pheno_df</span>, <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">LC</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">cell_types</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">colnames</a></span><span class="op">(</span><span class="va">LC</span><span class="op">)</span></span>
+<span>  <span class="fu">ewastools</span><span class="fu">::</span><span class="fu"><a href="../reference/Preprocessing.html">beta_values</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">ewastools</span><span class="fu">::</span><span class="fu"><a href="../reference/cell_composition.html">estimateLC</a></span><span class="op">(</span>ref <span class="op">=</span> <span class="st">"HRS"</span><span class="op">)</span></span>
 <span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">LC</span><span class="op">)</span></span>
-<span><span class="co">#&gt;           NE         EO            BA         MO      EM_CT        CM_CT</span></span>
-<span><span class="co">#&gt;        &lt;num&gt;      &lt;num&gt;         &lt;num&gt;      &lt;num&gt;      &lt;num&gt;        &lt;num&gt;</span></span>
-<span><span class="co">#&gt; 1: 0.4925583 0.03153626  1.452408e-18 0.08233782 0.02575208 6.590505e-03</span></span>
-<span><span class="co">#&gt; 2: 0.4198475 0.05260778 -5.493842e-20 0.11687860 0.02160666 1.314048e-02</span></span>
-<span><span class="co">#&gt; 3: 0.2143828 0.07580905 -1.070670e-17 0.15673305 0.00000000 9.353494e-05</span></span>
-<span><span class="co">#&gt; 4: 0.5140518 0.03739388  0.000000e+00 0.05963437 0.01548316 8.051710e-03</span></span>
-<span><span class="co">#&gt; 5: 0.5344942 0.02832686 -3.691689e-20 0.07192816 0.03170835 5.199181e-03</span></span>
-<span><span class="co">#&gt; 6: 0.5398085 0.02683937  7.663980e-19 0.07186880 0.03531662 7.004378e-03</span></span>
-<span><span class="co">#&gt;          E_CT       N_CT         EM_HT      CM_HT          E_HT       N_HT</span></span>
-<span><span class="co">#&gt;         &lt;num&gt;      &lt;num&gt;         &lt;num&gt;      &lt;num&gt;         &lt;num&gt;      &lt;num&gt;</span></span>
-<span><span class="co">#&gt; 1: 0.05491703 0.06561123  1.346272e-19 0.08569847  0.000000e+00 0.07338285</span></span>
-<span><span class="co">#&gt; 2: 0.04769899 0.06130328  1.208175e-19 0.12508048 -1.845570e-19 0.10386758</span></span>
-<span><span class="co">#&gt; 3: 0.09202178 0.04892891  1.770385e-17 0.10070301  5.745029e-03 0.14323552</span></span>
-<span><span class="co">#&gt; 4: 0.09515268 0.01925145 -6.825794e-19 0.08404166  1.692134e-02 0.09701428</span></span>
-<span><span class="co">#&gt; 5: 0.04517373 0.06094843  4.093801e-19 0.09145584  0.000000e+00 0.06605225</span></span>
-<span><span class="co">#&gt; 6: 0.04102596 0.05844895  1.055063e-19 0.08136661  0.000000e+00 0.07072687</span></span>
-<span><span class="co">#&gt;              B            DC         NK</span></span>
-<span><span class="co">#&gt;          &lt;num&gt;         &lt;num&gt;      &lt;num&gt;</span></span>
-<span><span class="co">#&gt; 1: 0.021191228 -4.768571e-20 0.04297456</span></span>
-<span><span class="co">#&gt; 2: 0.022404588 -5.836231e-20 0.00000000</span></span>
-<span><span class="co">#&gt; 3: 0.059378679  2.106253e-17 0.05149537</span></span>
-<span><span class="co">#&gt; 4: 0.007957193  2.304132e-20 0.02553007</span></span>
-<span><span class="co">#&gt; 5: 0.015654854  3.428622e-18 0.04140494</span></span>
-<span><span class="co">#&gt; 6: 0.016002767 -2.827444e-20 0.04216014</span></span></code></pre></div>
+<span><span class="va">cell_types</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">colnames</a></span><span class="op">(</span><span class="va">LC</span><span class="op">)</span></span>
+<span><span class="va">meta_556</span> <span class="op">=</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_cols.html" class="external-link">bind_cols</a></span><span class="op">(</span><span class="va">meta_556</span>, <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/as_tibble.html" class="external-link">as_tibble</a></span><span class="op">(</span><span class="va">LC</span><span class="op">)</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">LC</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span>digits <span class="op">=</span> <span class="fl">4</span><span class="op">)</span></span></code></pre></div>
+<table style="width:100%;" class="table">
+<colgroup>
+<col width="7%">
+<col width="7%">
+<col width="3%">
+<col width="7%">
+<col width="7%">
+<col width="7%">
+<col width="7%">
+<col width="7%">
+<col width="6%">
+<col width="7%">
+<col width="7%">
+<col width="7%">
+<col width="7%">
+<col width="3%">
+<col width="7%">
+</colgroup>
+<thead><tr class="header">
+<th align="right">NE</th>
+<th align="right">EO</th>
+<th align="right">BA</th>
+<th align="right">MO</th>
+<th align="right">EM_CT</th>
+<th align="right">CM_CT</th>
+<th align="right">E_CT</th>
+<th align="right">N_CT</th>
+<th align="right">EM_HT</th>
+<th align="right">CM_HT</th>
+<th align="right">E_HT</th>
+<th align="right">N_HT</th>
+<th align="right">B</th>
+<th align="right">DC</th>
+<th align="right">NK</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td align="right">0.4926</td>
+<td align="right">0.0315</td>
+<td align="right">0</td>
+<td align="right">0.0823</td>
+<td align="right">0.0258</td>
+<td align="right">0.0066</td>
+<td align="right">0.0549</td>
+<td align="right">0.0656</td>
+<td align="right">0</td>
+<td align="right">0.0857</td>
+<td align="right">0.0000</td>
+<td align="right">0.0734</td>
+<td align="right">0.0212</td>
+<td align="right">0</td>
+<td align="right">0.0430</td>
+</tr>
+<tr class="even">
+<td align="right">0.4198</td>
+<td align="right">0.0526</td>
+<td align="right">0</td>
+<td align="right">0.1169</td>
+<td align="right">0.0216</td>
+<td align="right">0.0131</td>
+<td align="right">0.0477</td>
+<td align="right">0.0613</td>
+<td align="right">0</td>
+<td align="right">0.1251</td>
+<td align="right">0.0000</td>
+<td align="right">0.1039</td>
+<td align="right">0.0224</td>
+<td align="right">0</td>
+<td align="right">0.0000</td>
+</tr>
+<tr class="odd">
+<td align="right">0.2144</td>
+<td align="right">0.0758</td>
+<td align="right">0</td>
+<td align="right">0.1567</td>
+<td align="right">0.0000</td>
+<td align="right">0.0001</td>
+<td align="right">0.0920</td>
+<td align="right">0.0489</td>
+<td align="right">0</td>
+<td align="right">0.1007</td>
+<td align="right">0.0057</td>
+<td align="right">0.1432</td>
+<td align="right">0.0594</td>
+<td align="right">0</td>
+<td align="right">0.0515</td>
+</tr>
+<tr class="even">
+<td align="right">0.5141</td>
+<td align="right">0.0374</td>
+<td align="right">0</td>
+<td align="right">0.0596</td>
+<td align="right">0.0155</td>
+<td align="right">0.0081</td>
+<td align="right">0.0952</td>
+<td align="right">0.0193</td>
+<td align="right">0</td>
+<td align="right">0.0840</td>
+<td align="right">0.0169</td>
+<td align="right">0.0970</td>
+<td align="right">0.0080</td>
+<td align="right">0</td>
+<td align="right">0.0255</td>
+</tr>
+<tr class="odd">
+<td align="right">0.5345</td>
+<td align="right">0.0283</td>
+<td align="right">0</td>
+<td align="right">0.0719</td>
+<td align="right">0.0317</td>
+<td align="right">0.0052</td>
+<td align="right">0.0452</td>
+<td align="right">0.0609</td>
+<td align="right">0</td>
+<td align="right">0.0915</td>
+<td align="right">0.0000</td>
+<td align="right">0.0661</td>
+<td align="right">0.0157</td>
+<td align="right">0</td>
+<td align="right">0.0414</td>
+</tr>
+<tr class="even">
+<td align="right">0.5398</td>
+<td align="right">0.0268</td>
+<td align="right">0</td>
+<td align="right">0.0719</td>
+<td align="right">0.0353</td>
+<td align="right">0.0070</td>
+<td align="right">0.0410</td>
+<td align="right">0.0584</td>
+<td align="right">0</td>
+<td align="right">0.0814</td>
+<td align="right">0.0000</td>
+<td align="right">0.0707</td>
+<td align="right">0.0160</td>
+<td align="right">0</td>
+<td align="right">0.0422</td>
+</tr>
+</tbody>
+</table>
 </div>
 <div class="section level3">
 <h3 id="visualizing-deconvolution-reproducibility">Visualizing Deconvolution Reproducibility<a class="anchor" aria-label="anchor" href="#visualizing-deconvolution-reproducibility"></a>
 </h3>
-<p>We reshape the data to plot the estimated proportions of each cell
-type across technical replicates, grouped by subject:</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">pheno_df</span> <span class="op">|&gt;</span></span>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">meta_556</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">tidyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_longer.html" class="external-link">pivot_longer</a></span><span class="op">(</span></span>
 <span>    cols <span class="op">=</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyselect.r-lib.org/reference/all_of.html" class="external-link">all_of</a></span><span class="op">(</span><span class="va">cell_types</span><span class="op">)</span>,</span>
-<span>    names_to <span class="op">=</span> <span class="st">"Cell Type"</span>, values_to <span class="op">=</span> <span class="st">"Proportion"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">ggplot</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span>x <span class="op">=</span> <span class="va">subject_id</span>, y <span class="op">=</span> <span class="va">Proportion</span>, color <span class="op">=</span> <span class="va">subject_id</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>    names_to <span class="op">=</span> <span class="st">"cell_type"</span>, values_to <span class="op">=</span> <span class="st">"proportion"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">ggplot</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span>x <span class="op">=</span> <span class="va">subject_id</span>, y <span class="op">=</span> <span class="va">proportion</span>, color <span class="op">=</span> <span class="va">subject_id</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_boxplot</span><span class="op">(</span>outlier.shape <span class="op">=</span> <span class="cn">NA</span>, alpha <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_jitter</span><span class="op">(</span>width <span class="op">=</span> <span class="fl">0.15</span>, size <span class="op">=</span> <span class="fl">1.8</span>, alpha <span class="op">=</span> <span class="fl">0.8</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">scale_y_continuous</span><span class="op">(</span>trans <span class="op">=</span> <span class="st">"log10"</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">facet_wrap</span><span class="op">(</span><span class="fu">vars</span><span class="op">(</span><span class="va">`Cell Type`</span><span class="op">)</span>, scales <span class="op">=</span> <span class="st">"free_y"</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">theme_minimal</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">facet_wrap</span><span class="op">(</span><span class="fu">vars</span><span class="op">(</span><span class="va">cell_type</span><span class="op">)</span>, scales <span class="op">=</span> <span class="st">"free_y"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">labs</span><span class="op">(</span></span>
-<span>    title <span class="op">=</span> <span class="st">"Cell Type Deconvolution across Technical Replicates"</span>,</span>
-<span>    subtitle <span class="op">=</span> <span class="st">"GSE250556 leukocyte composition estimates grouped by subject"</span>,</span>
+<span>    title <span class="op">=</span> <span class="st">"GSE250556: Cell type deconvolution across technical replicates"</span>,</span>
+<span>    subtitle <span class="op">=</span> <span class="st">"Leukocyte composition estimates (HRS reference) grouped by subject"</span>,</span>
 <span>    x <span class="op">=</span> <span class="st">"Subject ID"</span>,</span>
-<span>    y <span class="op">=</span> <span class="st">"Estimated Proportion (log10 scale)"</span>,</span>
+<span>    y <span class="op">=</span> <span class="st">"Estimated proportion (log10 scale)"</span>,</span>
 <span>    color <span class="op">=</span> <span class="st">"Subject"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">theme_bw</span><span class="op">(</span>base_size <span class="op">=</span> <span class="fl">11</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">theme</span><span class="op">(</span></span>
 <span>    legend.position <span class="op">=</span> <span class="st">"none"</span>,</span>
 <span>    strip.text <span class="op">=</span> <span class="fu">element_text</span><span class="op">(</span>face <span class="op">=</span> <span class="st">"bold"</span>, size <span class="op">=</span> <span class="fl">10</span><span class="op">)</span>,</span>

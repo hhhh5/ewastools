@@ -21,7 +21,7 @@
 
     <a class="navbar-brand me-2" href="index.html">ewastools</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.8.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.9</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -34,7 +34,8 @@
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><a class="dropdown-item" href="articles/benchmark_gse250556.html">GSE250556 Benchmarks: Sample Tracking and Cell Type Deconvolution</a></li>
+<li><a class="dropdown-item" href="articles/benchmark_dye_bias.html">Benchmark: Dye bias correction</a></li>
+    <li><a class="dropdown-item" href="articles/benchmark_gse250556.html">Benchmark: Sample tracking and Cell Type Deconvolution</a></li>
     <li><a class="dropdown-item" href="articles/exemplary_ewas.html">Recommended Work Flow</a></li>
   </ul>
 </li>
@@ -62,7 +63,7 @@
 <li>Preprocess the data (<code>correct_dye_bias</code>, <code>beta_values</code>).</li>
 <li>Estimate leukocyte composition (<code>estimateLC</code>) and epigenetic scores (<code>methylation_score</code>).</li>
 </ul>
-<p><strong>Read the vignette on the recommended QC workflow at <a href="https://hhhh5.github.io/ewastools/articles/exemplary_ewas.html" class="uri">https://hhhh5.github.io/ewastools/articles/exemplary_ewas.html</a>, and the technical-replicate benchmark vignette at <a href="https://hhhh5.github.io/ewastools/articles/benchmark_gse250556.html" class="uri">https://hhhh5.github.io/ewastools/articles/benchmark_gse250556.html</a>.</strong></p>
+<p><strong>Vignettes:</strong> - Recommended QC workflow: <a href="https://hhhh5.github.io/ewastools/articles/exemplary_ewas.html" class="uri">https://hhhh5.github.io/ewastools/articles/exemplary_ewas.html</a> - Sample tracking and cell type deconvolution benchmark (<code>GSE250556</code>): <a href="https://hhhh5.github.io/ewastools/articles/benchmark_gse250556.html" class="uri">https://hhhh5.github.io/ewastools/articles/benchmark_gse250556.html</a> - Dye-bias correction benchmark (<code>GSE174422</code> and <code>GSE174390</code>): <a href="https://hhhh5.github.io/ewastools/articles/benchmark_dye_bias.html" class="uri">https://hhhh5.github.io/ewastools/articles/benchmark_dye_bias.html</a></p>
 <p>Package documentation is available at <a href="https://hhhh5.github.io/ewastools/" class="uri">https://hhhh5.github.io/ewastools/</a>.</p>
 <p>An open access paper describing the quality checks implemented in this package in detail is available at <a href="http://doi.org/10.1186/s13148-018-0504-1" class="external-link uri">http://doi.org/10.1186/s13148-018-0504-1</a>. A vignette demonstrating the application of quality control checks on a public dataset is provided as well.</p>
 <p>A second paper (open access) describing the improved detection p-values implemented in <code>ewastools</code> can be found at <a href="https://doi.org/10.1186/s13148-019-0615-3" class="external-link uri">https://doi.org/10.1186/s13148-019-0615-3</a>.</p>

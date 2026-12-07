@@ -29,5 +29,7 @@
   : Detection p-values
 - [`drop_samples()`](https://hhhh5.github.io/ewastools/reference/drop_samples.md)
   : Drop samples
+- [`fetch_gse_meta()`](https://hhhh5.github.io/ewastools/reference/fetch_gse_meta.md)
+  : Fetch sample metadata for a GEO Series (GSE)
 - [`read_idats()`](https://hhhh5.github.io/ewastools/reference/read_idats.md)
   : Read .idat files
