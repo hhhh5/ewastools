@@ -1,8 +1,8 @@
 Package: ewastools
 Type: Package
 Title: EWAS Tools
-Version: 1.8.2
-Date: 2026-11-26
+Version: 1.9
+Date: 2026-12-06
 Author: Allan C. Just, Jonathan Heiss
 Maintainer: Jonathan Heiss <heiss.jonathan@gmail.com>
 Description: Collection of useful functions for working with DNA methylation micro-array data.
@@ -10,6 +10,7 @@ Depends: R (>= 4.2.0)
 Imports: 
     checkmate,
     data.table,
+    dplyr,
     forcats,
     glue,
     graphics,
@@ -17,22 +18,21 @@ Imports:
     illuminaio,
     lubridate,
     mblm,
+    purrr,
     quadprog,
     stats,
     stringr,
     tibble,
+    tidyr,
     utils
 Suggests: 
-    dplyr,
     ENmix,
     ff,
     knitr,
     minfi,
-    purrr,
     rmarkdown,
     svd,
-    testthat (>= 3.0.0),
-    tidyr
+    testthat (>= 3.0.0)
 Encoding: UTF-8
 License: CC0
 VignetteBuilder: knitr

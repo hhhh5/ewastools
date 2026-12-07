@@ -48,12 +48,12 @@ test_that("detectionP, detectionP.neg, mask, eval_detP_cutoffs, correct_dye_bias
   vals = b_aff[!is.na(b_aff)]
   expect_true(all(vals > 0 & vals < 1))
 
-  b_aff_custom = beta_values(correct_dye_bias(raw_masked, method = "affine", anchor = c(0.05, 0.90)))
+  b_aff_custom = beta_values(correct_dye_bias(raw_masked, method = "affine", anchor = c(0.25, 0.90)))
   expect_equal(dim(b_aff_custom), dim(raw$M))
   expect_false(isTRUE(all.equal(b_aff, b_aff_custom)))
 
   expect_error(correct_dye_bias(raw, method = "unknown"))
-  expect_error(correct_dye_bias(raw, method = "affine", anchor = c(0.85, 0.10)), "anchor\\[1\\]")
+  expect_error(correct_dye_bias(raw, method = "affine", anchor = c(-0.1, 0.85)))
 })
 
 test_that("check_sex computes normalized X and Y intensities", {

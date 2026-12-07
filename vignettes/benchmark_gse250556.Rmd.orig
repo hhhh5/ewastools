@@ -1,10 +1,10 @@
 ---
-title: "GSE250556 Benchmarks: Sample Tracking and Cell Type Deconvolution"
+title: "Benchmark: Sample tracking and Cell Type Deconvolution"
 author: "Jonathan Heiss"
 date: "`r Sys.Date()`"
 output: rmarkdown::html_vignette
 vignette: >
-  %\VignetteIndexEntry{GSE250556 Benchmarks: Sample Tracking and Cell Type Deconvolution}
+  %\VignetteIndexEntry{Benchmark: Sample Tracking and Cell Type Deconvolution}
   %\VignetteEngine{knitr::rmarkdown_notangle}
   \usepackage[utf8]{inputenc}
 ---
@@ -22,158 +22,154 @@ knitr::opts_chunk$set(
   out.width = "100%")
 ```
 
-This vignette demonstrates two key quality control benchmarks using the public dataset **GSE250556**, which contains repeated technical replicates across multiple subjects:
+This vignette demonstrates two quality control benchmarks using the public dataset **GSE250556**,
+which contains repeated technical replicates across multiple subjects:
 
-1. **Sample Tracking and Mix-up Detection:** Inferring donor identity from SNP probes to verify concordance between metadata annotations and genetic fingerprints (`call_genotypes()`, `enumerate_sample_donors()`).
-2. **Cell Type Deconvolution Reproducibility:** Assessing the consistency of leukocyte composition estimation (`estimateLC()`) across technical replicates of the same individual.
+* **Sample Tracking and Mix-up Detection:**
+  Inferring donor identity from SNP probes to verify concordance between records
+  and genetic fingerprints (`call_genotypes()`, `enumerate_sample_donors()`).
+* **Cell Type Deconvolution Reproducibility:**
+  Assessing the consistency of leukocyte composition estimation (`estimateLC()`)
+  across technical replicates.
 
 ```{r setup, message = FALSE, warning = FALSE}
-library(ewastools)
-requireNamespace("dplyr")
-requireNamespace("tidyr")
 library(ggplot2)
 ```
 
-## Data Preparation
+## Helper for downloading raw IDATs
 
-We first download the raw IDAT files from GEO and then retrieve the sample metadata.
-GEO provides all supplementary files of a series as a single tar archive
-(`GSE250556_RAW.tar`) containing the gzipped IDAT files, which `read_idats()`
-can import directly without decompressing them.
+Download/parse sample metadata from GEO and download the .idats from GEO if not already present.
 
-```{r download_data}
-data_dir = "GSE250556_RAW"
-dir.create(data_dir, showWarnings = FALSE)
+```{r helpers}
+# Reuse local ewastools-data directory when pre-compiling inside vignettes/
+data_root = if (dir.exists("../../ewastools-data/GSE250556_RAW")) "../../ewastools-data" else "."
 
-# Download and unpack the archive of raw IDAT files (~1.1 GB)
-if (length(list.files(data_dir, pattern = "\\.idat(\\.gz)?$")) == 0) {
-  tar_file = file.path(data_dir, "GSE250556_RAW.tar")
-  options(timeout = max(3600, getOption("timeout"))) # large file
-  download.file(
-    "https://www.ncbi.nlm.nih.gov/geo/download/?acc=GSE250556&format=file",
-    method = "libcurl", destfile = tar_file,
-    mode = "wb")
-  untar(tar_file, exdir = data_dir)
-  file.remove(tar_file) # delete the archive to save disk space
+download_geo_idats = function(acc, root = data_root) {
+  out_dir = file.path(root, paste0(acc, "_RAW"))
+  dir.create(out_dir, showWarnings = FALSE, recursive = TRUE)
+  if (length(list.files(out_dir, pattern = "\\.idat(\\.gz)?$")) == 0L) {
+    tar_file = file.path(out_dir, paste0(acc, "_RAW.tar"))
+    options(timeout = max(3600, getOption("timeout")))
+    download.file(
+      sprintf("https://www.ncbi.nlm.nih.gov/geo/download/?acc=%s&format=file", acc),
+      method = "libcurl", destfile = tar_file, mode = "wb")
+    untar(tar_file, exdir = out_dir)
+    file.remove(tar_file)
+  }
+
+  list.files(out_dir, pattern = "_Grn\\.idat(\\.gz)?$", full.names = TRUE) |>
+    tibble::tibble(path = _) |>
+    dplyr::mutate(
+      path = stringr::str_remove(path, "_Grn\\.idat(\\.gz)?$"),
+      gsm  = stringr::str_extract(basename(path), "^GSM\\d+"))
 }
 ```
 
-```{r metadata, message = FALSE}
-# 1. Fetch metadata from GEO
-pheno_url = "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE250556&targ=gsm&form=text&view=brief"
-pheno = readLines(pheno_url)
-pheno = split(pheno, cumsum(stringr::str_detect(pheno, "^\\^SAMPLE = GSM")))
-names(pheno) = purrr::map_chr(pheno, 1) |> stringr::str_extract("GSM\\d+")
+---
 
-pheno_df = pheno |>
-  purrr::map(tibble::tibble) |>
-  dplyr::bind_rows(.id = "gsm") |>
-  tidyr::separate_wider_delim(2, delim = " = ", names = c("var", "val"),
-    too_many = "merge", too_few = "align_start") |>
-  dplyr::filter(var == "!Sample_title") |>
-  dplyr::mutate(subject_id = stringr::str_extract(val, "subject[A-Z]"))
+## Data Preparation
 
-# 2. Find local IDAT files
-idats = list.files(data_dir, pattern = "_Grn\\.idat(\\.gz)?$", full.names = TRUE)
-files_df = tibble::tibble(
-  prefix = stringr::str_remove(idats, "_Grn\\.idat(\\.gz)?$"),
-  gsm = stringr::str_extract(basename(prefix), "^GSM\\d+"))
+```{r gse250556_prep, message = FALSE}
+idats_556 = download_geo_idats("GSE250556")
 
-# Merge metadata with local files
-pheno_df = dplyr::inner_join(pheno_df, files_df, by = "gsm", unmatched = "error")
+meta_556 = "GSE250556" |>
+  ewastools::fetch_gse_meta() |>
+  dplyr::mutate(
+    gsm,
+    subject_id = stringr::str_extract(title, "subject[A-Z]"),
+    .keep = "none") |>
+  dplyr::inner_join(idats_556, unmatched = "error")
 ```
 
-```{r read_idats}
-# 3. Read IDAT files
-meth = ewastools::read_idats(pheno_df$prefix, quiet = TRUE)
+```{r gse250556_read}
+raw_556 = meta_556$path |>
+  ewastools::read_idats(quiet = TRUE)
 ```
+
+---
 
 ## Benchmark 1: Sample Tracking and Mix-up Detection
 
 Illumina DNA methylation microarrays contain a panel of SNP
 (single nucleotide polymorphism) probes (prefixed with `rs`).
 These probes can be used to call genotypes and verify that samples collected
-from the same individual indeed share the same genetic profile.
+from the same individual share the same genetic profile.
 
 ```{r snp_genotyping}
 # Identify SNP probes in manifest
-snps = meth$manifest$index[meth$manifest$probe_type == "rs"]
+snps = raw_556$manifest$index[raw_556$manifest$probe_type == "rs"]
 
 # Calculate beta values for SNPs
-M_snps = meth$M[snps, , drop = FALSE]
-U_snps = meth$U[snps, , drop = FALSE]
+M_snps = raw_556$M[snps, , drop = FALSE]
+U_snps = raw_556$U[snps, , drop = FALSE]
 beta_snps = M_snps / (M_snps + U_snps + 100)
 
 # Call genotypes and cluster samples by shared donor profile
 genotypes = ewastools::call_genotypes(beta_snps, learn = FALSE)
-pheno_df$donor_id = ewastools::enumerate_sample_donors(genotypes)
+meta_556$donor_id = ewastools::enumerate_sample_donors(genotypes)
 
 # Verify mapping between metadata subjects and methylation-inferred donors
-pheno_df |>
+meta_556 |>
   dplyr::count(subject_id, donor_id) |>
-  print()
+  knitr::kable()
 ```
 
 As shown in the table above, all replicates for each subject group together into
 a unique inferred donor ID, confirming that there were no sample mislabelings or mix-ups.
 
+---
+
 ## Benchmark 2: Reproducibility of Cell Type Deconvolution
 
-Whole blood consists of heterogeneous cell populations. Cell type deconvolution estimates the proportion of major leukocyte cell types from DNA methylation profiles. Across technical replicates of the same biological sample, cell type estimates should show high consistency and minimal variance.
+Whole blood consists of heterogeneous cell populations. Cell type deconvolution estimates the
+proportion of major leukocyte cell types from DNA methylation profiles. Across technical replicates
+of the same biological sample, cell type estimates should show high consistency and minimal variance.
 
-### Pre-processing
+### Pre-processing and Leukocyte Composition
 
-Before cell type estimation, we apply detection p-value masking and dye-bias correction:
+Before estimating cell proportions (`ref = "HRS"`), we apply detection p-value masking and
+dye-bias correction:
 
-```{r preprocessing}
-beta_full = meth |>
+```{r estimate_lc}
+LC = raw_556 |>
   ewastools::detectionP() |>
   ewastools::mask(0.01) |>
   ewastools::correct_dye_bias() |>
-  ewastools::beta_values()
-```
+  ewastools::beta_values() |>
+  ewastools::estimateLC(ref = "HRS")
 
-### Estimating Leukocyte Composition
-
-We estimate cell proportions using the reference dataset for blood (`ref = "HRS"`):
-
-```{r estimate_lc}
-LC = ewastools::estimateLC(beta_full, ref = "HRS")
-pheno_df = cbind(pheno_df, as.data.frame(LC))
 cell_types = colnames(LC)
+meta_556 = dplyr::bind_cols(meta_556, tibble::as_tibble(LC))
 
-head(LC)
+LC |>
+  head() |>
+  knitr::kable(digits = 4)
 ```
 
 ### Visualizing Deconvolution Reproducibility
 
-We reshape the data to plot the estimated proportions of each cell type across technical replicates, grouped by subject:
-
 ```{r plot_replicates, fig.width = 12, fig.height = 10}
-pheno_df |>
+meta_556 |>
   tidyr::pivot_longer(
     cols = dplyr::all_of(cell_types),
-    names_to = "Cell Type", values_to = "Proportion") |>
-  ggplot(aes(x = subject_id, y = Proportion, color = subject_id)) +
+    names_to = "cell_type", values_to = "proportion") |>
+  ggplot(aes(x = subject_id, y = proportion, color = subject_id)) +
   geom_boxplot(outlier.shape = NA, alpha = 0.5) +
   geom_jitter(width = 0.15, size = 1.8, alpha = 0.8) +
   scale_y_continuous(trans = "log10") +
-  facet_wrap(vars(`Cell Type`), scales = "free_y") +
-  theme_minimal() +
+  facet_wrap(vars(cell_type), scales = "free_y") +
   labs(
-    title = "Cell Type Deconvolution across Technical Replicates",
-    subtitle = "GSE250556 leukocyte composition estimates grouped by subject",
+    title = "GSE250556: Cell type deconvolution across technical replicates",
+    subtitle = "Leukocyte composition estimates (HRS reference) grouped by subject",
     x = "Subject ID",
-    y = "Estimated Proportion (log10 scale)",
+    y = "Estimated proportion (log10 scale)",
     color = "Subject") +
+  theme_bw(base_size = 11) +
   theme(
     legend.position = "none",
     strip.text = element_text(face = "bold", size = 10),
     axis.text.x = element_text(angle = 45, hjust = 1))
 ```
 
-The plot illustrates high consistency across technical replicates within each subject, demonstrating robust reproducibility for `estimateLC()`.
-
-```{r cleanup, include = FALSE}
-#unlink(data_dir, recursive = TRUE)
-```
+The plot illustrates high consistency across technical replicates within each subject,
+demonstrating robust reproducibility for `estimateLC()`.

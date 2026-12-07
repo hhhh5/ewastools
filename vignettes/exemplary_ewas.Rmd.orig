@@ -30,44 +30,24 @@ requireNamespace("svd")
 ```
 
 ```{r prepare_dataset, include = FALSE, echo = FALSE, eval = TRUE}
-# Download pheno data (copy URL in browser to see what the requested file looks like)
-pheno = "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE85210&targ=gsm&form=text&view=brief"
-pheno = readLines(pheno)
-
-# Group lines by which sample they refer to
-pheno = split(pheno,cumsum(pheno %like% "^\\^SAMPLE = GSM"))
-
-# Extract GSM accessions
-names(pheno) = purrr::map(pheno,1) |> stringr::str_match(pattern = "GSM\\d+")
-
-# Parse pheno data
-pheno = pheno |>
-   purrr::map(tibble::tibble) |>
-   dplyr::bind_rows(.id = "gsm") |>
-   tidyr::separate_wider_delim(2, delim = " = ", names = c("var", "val")) |>
-   # Keep only information on sample characteristics and supplementary files
-   dplyr::filter(var %in% c("!Sample_characteristics_ch1","!Sample_supplementary_file")) |>
-   tidyr::separate_wider_delim(val, delim = ": ", names = c("name", "value"), too_few = "align_end") |>
-   dplyr::mutate(name = dplyr::case_when(
-      var == "!Sample_supplementary_file" & stringr::str_detect(value, "_Red\\.idat") ~ "red",
-      var == "!Sample_supplementary_file" & stringr::str_detect(value, "_Grn\\.idat") ~ "grn",
-      TRUE ~ name)) |>
-   tidyr::pivot_wider(id_cols = gsm) |>
-   # Select and cast the relevant variables
-   dplyr::mutate(smoking = factor(`subject status`)) |>
+# Download and parse pheno data from GEO
+pheno = "GSE85210" |>
+   ewastools::fetch_gse_meta() |>
+   dplyr::mutate(
+      gsm,
+      smoking = factor(`subject status`),
+      red, grn,
+      .keep = "none") |>
    tibble::add_row(
       gsm = "GSM1185585",
       smoking = "non-smoker",
-      red = "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM1185nnn/GSM1185585/suppl/GSM1185585_6285625091_R04C01_Red.idat.gz",
-      grn = "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM1185nnn/GSM1185585/suppl/GSM1185585_6285625091_R04C01_Grn.idat.gz") |>
+      red = "https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM1185nnn/GSM1185585/suppl/GSM1185585_6285625091_R04C01_Red.idat.gz",
+      grn = "https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM1185nnn/GSM1185585/suppl/GSM1185585_6285625091_R04C01_Grn.idat.gz") |>
    tibble::add_row(
-	   gsm = "GSM2219539",
+      gsm = "GSM2219539",
       smoking = "smoker",
-      red = "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM2219nnn/GSM2219539/suppl/GSM2219539_6222421029_R02C01_Red.idat.gz",
-      grn = "ftp://ftp.ncbi.nlm.nih.gov/geo/samples/GSM2219nnn/GSM2219539/suppl/GSM2219539_6222421029_R02C01_Grn.idat.gz") |>
-   dplyr::mutate(
-      red = stringr::str_replace(red, "ftp:", "http:"),
-      grn = stringr::str_replace(grn, "ftp:", "http:")) |>
+      red = "https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM2219nnn/GSM2219539/suppl/GSM2219539_6222421029_R02C01_Red.idat.gz",
+      grn = "https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM2219nnn/GSM2219539/suppl/GSM2219539_6222421029_R02C01_Grn.idat.gz") |>
    data.table::as.data.table()
 
 # Select the samples

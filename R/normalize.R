@@ -3,14 +3,16 @@
 #' @description \code{correct_dye_bias()} corrects the dye bias between the red and green color
 #' channels. Two methods are supported:
 #' \itemize{
-#'   \item \code{"relic"} (default): an improved version of RELIC using a robust Theil-Sen
+#'   \item \code{"RELIC"} (default): an improved version of RELIC using a robust Theil-Sen
 #'     estimator to regress the log-intensities of the red on those of the green normalization
 #'     control probes (\code{NORM_A}/\code{NORM_T} vs. \code{NORM_G}/\code{NORM_C}).
-#'   \item \code{"affine"}: common-reference two-point affine rescaling based on Type I probe
-#'     intensity quantiles (\code{anchor}, default \code{c(0.10, 0.85)}). Maps each sample's Green
-#'     and Red Type I anchor quantiles onto the across-sample median Green anchors, aligning both
-#'     color channels within each sample while removing cross-sample offset and gain drift without
-#'     explicit background subtraction.
+#'   \item \code{"affine"}: common-reference two-point affine rescaling (\code{anchor}, default
+#'     \code{c(0.50, 0.85)}). For each sample and color channel, estimates a lower (offset) anchor
+#'     from the out-of-band intensities (\code{oobG}/\code{oobR} at quantile \code{anchor[1]}) and
+#'     an upper (gain) anchor from the pooled Type I in-band intensities (at quantile
+#'     \code{anchor[2]}), then affinely maps both channels onto the across-sample median Green
+#'     anchors. This corrects within-sample dye bias and cross-sample offset/gain drift
+#'     simultaneously without explicit background subtraction.
 #' }
 #'
 #' \code{beta_values()} converts the methylated (M) and unmethylated (U) intensities into
@@ -20,7 +22,7 @@
 #' @name Preprocessing
 #' @rdname Preprocessing
 #' @param raw Output of \code{\link{read_idats}}.
-#' @param method Character string selecting the dye-bias correction method: \code{"relic"}
+#' @param method Character string selecting the dye-bias correction method: \code{"RELIC"}
 #'   (default) or \code{"affine"}.
 #' @param ... Additional arguments passed to the selected method (e.g., \code{anchor} for
 #'   \code{method = "affine"}).
@@ -45,13 +47,13 @@ NULL
 #' @rdname Preprocessing
 #' @export
 #' 
-correct_dye_bias <- function(raw, method = c("relic", "affine"), ...)
+correct_dye_bias <- function(raw, method = c("RELIC", "affine"), ...)
 {
    method = match.arg(method)
 
    switch(
       method,
-      relic  = correct_dye_bias_relic(raw, ...),
+      RELIC  = correct_dye_bias_relic(raw, ...),
       affine = correct_dye_bias_affine(raw, ...)
    )
 }
@@ -118,22 +120,25 @@ correct_dye_bias_relic <- function(raw)
 
 #' Dye-bias correction via common-reference 2-point affine rescaling
 #'
-#' Maps each sample's Green and Red Type I intensity anchor quantiles (\code{anchor})
-#' affinely onto the across-sample median Green anchors, aligning Red and Green within
-#' each sample while removing cross-sample intensity and background drift without
-#' explicit background subtraction. Unlike RELIC, this method relies solely on Type I
-#' probes and works across all BeadChip platforms, including \code{MOUSE}.
+#' Maps each sample's Green and Red intensity anchors affinely onto the across-sample
+#' median Green anchors, aligning Red and Green within each sample while removing
+#' cross-sample intensity and background drift without explicit background subtraction.
+#' The lower anchor is estimated from out-of-band intensities (\code{oobG}/\code{oobR},
+#' invariant to global methylation shifts such as cell-line mixtures), and the upper
+#' anchor from pooled Type I in-band intensities. Unlike RELIC, this method relies
+#' solely on Type I probes and works across all BeadChip platforms, including \code{MOUSE}.
 #'
 #' @param raw Output of \code{read_idats()}.
-#' @param anchor Numeric vector of length 2 giving the low and high anchor quantiles
-#'   of pooled Type I intensities (default \code{c(0.10, 0.85)}).
+#' @param anchor Numeric vector of length 2 giving the quantile of out-of-band
+#'   intensities for the lower anchor (\code{anchor[1]}) and the quantile of pooled
+#'   Type I in-band intensities for the upper anchor (\code{anchor[2]}). Defaults to
+#'   \code{c(0.50, 0.85)}.
 #' @noRd
-correct_dye_bias_affine = function(raw, anchor = c(0.10, 0.85))
+correct_dye_bias_affine = function(raw, anchor = c(0.50, 0.85))
 {
    checkmate::assert_list(raw)
    checkmate::assert_names(names(raw), must.include = c("manifest", "M", "U", "oobG", "oobR"))
    checkmate::assert_numeric(anchor, len = 2L, lower = 0, upper = 1, any.missing = FALSE)
-   if (anchor[1] >= anchor[2]) stop("'anchor[1]' must be strictly less than 'anchor[2]'.", call. = FALSE)
 
    # Partition probes by chemistry / color channel:
    # - Type I Red (i1r): both M and U beads are measured in the Red channel
@@ -147,16 +152,19 @@ correct_dye_bias_affine = function(raw, anchor = c(0.10, 0.85))
    loG = hiG = loR = hiR = numeric(J)
 
    # Pass 1: estimate per-sample lower and upper intensity anchors for each color channel.
-   # For Type I probes, M and U share the same channel, so pooling c(M, U) makes the
-   # lower anchor (tracking channel background/offset) and upper anchor (tracking signal
-   # gain) largely invariant to biological methylation differences across samples.
-   # The default c(0.10, 0.85) anchors avoid middle quantiles (affected by intermediate
-   # methylation shifts) and extreme tails (sensitive to outliers or saturation).
+   # - Lower anchor (loG, loR): quantile anchor[1] (default 0.50, median) of out-of-band
+   #   intensities (Type I Red beads read in Green; Type I Green beads read in Red). Because
+   #   out-of-band probes do not fluoresce in the opposite channel, this anchor tracks true
+   #   channel background/offset even in globally hypo-/hypermethylated samples or mixtures.
+   # - Upper anchor (hiG, hiR): quantile anchor[2] (default 0.85) of pooled Type I in-band
+   #   intensities c(M, U). Because M and U share the same channel for Type I probes, this
+   #   upper anchor tracks channel signal gain while avoiding middle quantiles (affected by
+   #   intermediate methylation shifts) and extreme tails (sensitive to outliers/saturation).
    for (j in seq_len(J)) {
-      qG = as.numeric(stats::quantile(c(raw$M[i1g, j], raw$U[i1g, j]), probs = anchor, na.rm = TRUE, names = FALSE))
-      qR = as.numeric(stats::quantile(c(raw$M[i1r, j], raw$U[i1r, j]), probs = anchor, na.rm = TRUE, names = FALSE))
-      loG[j] = qG[1]; hiG[j] = qG[2]
-      loR[j] = qR[1]; hiR[j] = qR[2]
+      loG[j] = as.numeric(stats::quantile(c(raw$oobG$M[, j], raw$oobG$U[, j]), probs = anchor[1], na.rm = TRUE, names = FALSE))
+      loR[j] = as.numeric(stats::quantile(c(raw$oobR$M[, j], raw$oobR$U[, j]), probs = anchor[1], na.rm = TRUE, names = FALSE))
+      hiG[j] = as.numeric(stats::quantile(c(raw$M[i1g, j],   raw$U[i1g, j]),   probs = anchor[2], na.rm = TRUE, names = FALSE))
+      hiR[j] = as.numeric(stats::quantile(c(raw$M[i1r, j],   raw$U[i1r, j]),   probs = anchor[2], na.rm = TRUE, names = FALSE))
    }
 
    # Common reference anchors across samples use the median Green anchors (Green typically
