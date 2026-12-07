@@ -132,6 +132,47 @@ test_that("read_idats and drop_samples work on bundled 450K and EPICv1 files", {
   expect_equal(ncol(d_int$M), 1)
   expect_equal(nrow(d_int$meta), 1)
   expect_equal(d_int$M, d_log$M)
+  expect_false(any(c("S", "T", "N", "V") %in% names(d_int)))
+})
+
+test_that("read_idats(..., extended = TRUE) matches default intensities and masks bead stats", {
+  skip_if_not(dir.exists(testthat::test_path("testdata")), "Local demo IDAT files not present.")
+  k450 = testthat::test_path("testdata/5640269011_R01C01")
+  stopifnot(file.exists(paste0(k450, "_Grn.idat")))
+
+  res_lean = read_idats(c(k450, k450), quiet = TRUE)
+  res_ext  = read_idats(c(k450, k450), quiet = TRUE, extended = TRUE)
+
+  expect_true(all(c("S", "T", "N", "V") %in% names(res_ext)))
+  expect_equal(dim(res_ext$S), dim(res_ext$M))
+  expect_equal(dim(res_ext$T), dim(res_ext$U))
+  expect_equal(dim(res_ext$N), dim(res_ext$M))
+  expect_equal(dim(res_ext$V), dim(res_ext$U))
+
+  # Shared fields must be identical between extended = FALSE and extended = TRUE
+  for (field in c("M", "U", "oobG", "oobR", "ctrlG", "ctrlR", "ctrlN", "meta")) {
+    expect_identical(res_lean[[field]], res_ext[[field]])
+  }
+
+  # Zero-bead observations are NA in intensities; <2-bead observations are NA in SDs
+  iR = res_ext$manifest[channel == "Red"]
+  iG = res_ext$manifest[channel == "Grn"]
+  expect_true(all(is.na(res_ext$U[res_ext$V == 0L])))
+  expect_true(all(is.na(res_ext$M[res_ext$N == 0L])))
+  expect_true(all(is.na(res_ext$T[res_ext$V < 2L])))
+  expect_true(all(is.na(res_ext$S[res_ext$N < 2L])))
+  expect_true(all(is.na(res_ext$oobG$U[res_ext$V[iR$index, , drop = FALSE] == 0L])))
+  expect_true(all(is.na(res_ext$oobG$M[res_ext$N[iR$index, , drop = FALSE] == 0L])))
+  expect_true(all(is.na(res_ext$oobR$U[res_ext$V[iG$index, , drop = FALSE] == 0L])))
+  expect_true(all(is.na(res_ext$oobR$M[res_ext$N[iG$index, , drop = FALSE] == 0L])))
+  expect_true(all(is.na(res_ext$ctrlG[res_ext$ctrlN == 0L])))
+  expect_true(all(is.na(res_ext$ctrlR[res_ext$ctrlN == 0L])))
+
+  dropped_ext = drop_samples(res_ext, 1L)
+  expect_equal(ncol(dropped_ext$S), 1)
+  expect_equal(ncol(dropped_ext$T), 1)
+  expect_equal(ncol(dropped_ext$N), 1)
+  expect_equal(ncol(dropped_ext$V), 1)
 })
 
 test_that("read_idats and drop_samples work with on_disk = TRUE", {
@@ -143,12 +184,24 @@ test_that("read_idats and drop_samples work with on_disk = TRUE", {
   res_ff = read_idats(c(k450, k450), quiet = TRUE, on_disk = TRUE)
   expect_s3_class(res_ff$M, "ff")
   expect_true(is.matrix(res_ff$ctrlG))
+  expect_false(any(c("S", "T", "N", "V") %in% names(res_ff)))
 
   dropped_ff = drop_samples(res_ff, 2L)
   expect_s3_class(dropped_ff$M, "ff")
   expect_equal(ncol(dropped_ff$M), 1)
   expect_true(is.matrix(dropped_ff$ctrlG))
   expect_equal(ncol(dropped_ff$ctrlG), 1)
+
+  res_ff_ext = read_idats(c(k450, k450), quiet = TRUE, on_disk = TRUE, extended = TRUE)
+  expect_s3_class(res_ff_ext$S, "ff")
+  expect_s3_class(res_ff_ext$V, "ff")
+  expect_identical(res_ff$M[, ], res_ff_ext$M[, ])
+  expect_identical(res_ff$U[, ], res_ff_ext$U[, ])
+
+  dropped_ff_ext = drop_samples(res_ff_ext, 2L)
+  expect_s3_class(dropped_ff_ext$S, "ff")
+  expect_equal(ncol(dropped_ff_ext$S), 1)
+  expect_equal(ncol(dropped_ff_ext$V), 1)
 })
 
 test_that("detect_platform maps known feature counts and rejects unknown ones", {
