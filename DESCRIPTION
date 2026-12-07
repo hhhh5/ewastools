@@ -26,7 +26,6 @@ Imports:
     tidyr,
     utils
 Suggests: 
-    ENmix,
     ff,
     knitr,
     minfi,
