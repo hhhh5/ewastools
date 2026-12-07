@@ -33,6 +33,8 @@ test_that("detectionP, detectionP.neg, mask, eval_detP_cutoffs, correct_dye_bias
 
   # correct_dye_bias() (default "affine") and beta_values()
   raw_corr = correct_dye_bias(raw)
+  expect_named(raw_corr$dye_bias_ref, c("lo", "hi"))
+  expect_true(raw_corr$dye_bias_ref["hi"] > raw_corr$dye_bias_ref["lo"])
   beta = beta_values(raw_corr)
   expect_true(is.matrix(beta))
   expect_equal(dim(beta), dim(raw$M))
@@ -40,6 +42,25 @@ test_that("detectionP, detectionP.neg, mask, eval_detP_cutoffs, correct_dye_bias
   expect_equal(colnames(beta), raw$meta$sample_id)
   b_vals = beta[!is.na(beta)]
   expect_true(all(b_vals > 0 & b_vals < 1))
+
+  # Passing ref = train$dye_bias_ref reproduces full-cohort normalization on a single sample
+  raw_one = drop_samples(raw, 2L)
+  raw_one_proj = correct_dye_bias(raw_one, ref = raw_corr$dye_bias_ref)
+  expect_equal(raw_one_proj$dye_bias_ref, raw_corr$dye_bias_ref)
+  expect_equal(raw_one_proj$M[, 1], raw_corr$M[, 1])
+  expect_equal(raw_one_proj$U[, 1], raw_corr$U[, 1])
+
+  # Explicit custom ref maps both channels onto the specified target anchors
+  raw_fixed = correct_dye_bias(raw_one, ref = c(400, 10000))
+  expect_equal(raw_fixed$dye_bias_ref, c(lo = 400, hi = 10000))
+  expect_equal(
+    stats::median(c(raw_fixed$oobG$M[, 1], raw_fixed$oobG$U[, 1]), na.rm = TRUE),
+    400, tolerance = 1e-6
+  )
+  expect_equal(
+    stats::median(c(raw_fixed$oobR$M[, 1], raw_fixed$oobR$U[, 1]), na.rm = TRUE),
+    400, tolerance = 1e-6
+  )
 
   # Both dye-bias methods preserve masked NAs and produce valid betas
   for (m in c("affine", "RELIC")) {
@@ -55,8 +76,14 @@ test_that("detectionP, detectionP.neg, mask, eval_detP_cutoffs, correct_dye_bias
   expect_equal(dim(b_aff_custom), dim(raw$M))
   expect_false(isTRUE(all.equal(b_aff, b_aff_custom)))
 
+  expect_warning(correct_dye_bias(raw_one, method = "RELIC", ref = c(400, 10000)), "ignored")
   expect_error(correct_dye_bias(raw, method = "unknown"))
   expect_error(correct_dye_bias(raw, method = "affine", anchor = c(-0.1, 0.85)))
+  expect_error(correct_dye_bias(raw_one, ref = c(500, 500)))
+  expect_error(correct_dye_bias(raw_one, ref = c(1000, 500)))
+  expect_error(correct_dye_bias(raw_one, ref = c(-10, 500)))
+  expect_error(correct_dye_bias(raw_one, ref = c(400, NA)))
+  expect_error(correct_dye_bias(raw_one, ref = 400))
 })
 
 test_that("check_sex computes normalized X and Y intensities", {

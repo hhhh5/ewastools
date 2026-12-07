@@ -7,9 +7,9 @@
 #'     default \code{c(0.50, 0.85)}). For each sample and color channel, estimates a lower (offset)
 #'     anchor from the out-of-band intensities (\code{oobG}/\code{oobR} at quantile \code{anchor[1]})
 #'     and an upper (gain) anchor from the pooled Type I in-band intensities (at quantile
-#'     \code{anchor[2]}), then affinely maps both channels onto the across-sample median Green
-#'     anchors. This corrects within-sample dye bias and cross-sample offset/gain drift
-#'     simultaneously without explicit background subtraction.
+#'     \code{anchor[2]}), then affinely maps both channels onto common target anchors \code{ref}
+#'     (by default the across-sample median Green anchors). This corrects within-sample dye bias
+#'     and cross-sample offset/gain drift simultaneously without explicit background subtraction.
 #'   \item \code{"RELIC"}: an improved version of RELIC using a robust Theil-Sen estimator to
 #'     regress the log-intensities of the red on those of the green normalization control probes
 #'     (\code{NORM_A}/\code{NORM_T} vs. \code{NORM_G}/\code{NORM_C}).
@@ -24,11 +24,18 @@
 #' @param raw Output of \code{\link{read_idats}}.
 #' @param method Character string selecting the dye-bias correction method: \code{"affine"}
 #'   (default) or \code{"RELIC"}.
+#' @param ref Optional numeric vector of length 2 (\code{c(lo, hi)} with \code{0 <= lo < hi})
+#'   specifying fixed target reference anchors for \code{method = "affine"}. If \code{NULL}
+#'   (default), the across-sample median Green anchors are used. Useful for chunked processing
+#'   of large cohorts or projecting new samples onto a training cohort's reference
+#'   (\code{train$dye_bias_ref}). Ignored with a warning when \code{method = "RELIC"}.
 #' @param ... Additional arguments passed to the selected method (e.g., \code{anchor} for
 #'   \code{method = "affine"}).
 #'
 #' @return \code{correct_dye_bias} returns a modified \code{raw} list object with dye-bias corrected
-#'   intensities in \code{M}, \code{U}, and the out-of-band signals.
+#'   intensities in \code{M}, \code{U}, and the out-of-band signals. When \code{method = "affine"},
+#'   the target reference anchors used are recorded in \code{raw$dye_bias_ref} (a named numeric
+#'   vector \code{c(lo = ..., hi = ...)}).
 #' @return \code{beta_values} returns a matrix of beta-values with probe IDs as row names and
 #'   sample IDs as column names. If the data was imported with \code{on_disk = TRUE}, an \code{ff}
 #'   object is returned instead. In this case, it is recommended to transpose the returned ff object
@@ -47,13 +54,17 @@ NULL
 #' @rdname Preprocessing
 #' @export
 #' 
-correct_dye_bias <- function(raw, method = c("affine", "RELIC"), ...)
+correct_dye_bias <- function(raw, method = c("affine", "RELIC"), ref = NULL, ...)
 {
    method = match.arg(method)
 
+   if (method == "RELIC" && !is.null(ref)) {
+      warning("Argument 'ref' is ignored when method = 'RELIC'.", call. = FALSE)
+   }
+
    switch(
       method,
-      affine = correct_dye_bias_affine(raw, ...),
+      affine = correct_dye_bias_affine(raw, ref = ref, ...),
       RELIC  = correct_dye_bias_relic(raw, ...)
    )
 }
@@ -133,12 +144,20 @@ correct_dye_bias_relic <- function(raw)
 #'   intensities for the lower anchor (\code{anchor[1]}) and the quantile of pooled
 #'   Type I in-band intensities for the upper anchor (\code{anchor[2]}). Defaults to
 #'   \code{c(0.50, 0.85)}.
+#' @param ref Optional numeric vector of length 2 (\code{c(lo, hi)} with \code{0 <= lo < hi})
+#'   giving fixed target reference anchors. If \code{NULL}, defaults to the across-sample
+#'   median Green anchors.
 #' @noRd
-correct_dye_bias_affine = function(raw, anchor = c(0.50, 0.85))
+correct_dye_bias_affine = function(raw, anchor = c(0.50, 0.85), ref = NULL)
 {
    checkmate::assert_list(raw)
    checkmate::assert_names(names(raw), must.include = c("manifest", "M", "U", "oobG", "oobR"))
    checkmate::assert_numeric(anchor, len = 2L, lower = 0, upper = 1, any.missing = FALSE)
+   if (!is.null(ref)) {
+      checkmate::assert_numeric(ref, len = 2L, lower = 0, finite = TRUE, any.missing = FALSE)
+      if (ref[2] <= ref[1])
+         stop("`ref[2]` must be strictly greater than `ref[1]`.", call. = FALSE)
+   }
 
    # Partition probes by chemistry / color channel:
    # - Type I Red (i1r): both M and U beads are measured in the Red channel
@@ -167,13 +186,19 @@ correct_dye_bias_affine = function(raw, anchor = c(0.50, 0.85))
       hiR[j] = as.numeric(stats::quantile(c(raw$M[i1r, j],   raw$U[i1r, j]),   probs = anchor[2], na.rm = TRUE, names = FALSE))
    }
 
-   # Common reference anchors across samples use the median Green anchors (Green typically
-   # has lower background than Red). Mapping both channels of every sample to (ref_lo, ref_hi)
-   # corrects within-sample Red/Green dye bias and cross-sample offset/scale drift simultaneously.
-   # For J == 1, ref_lo == loG[1] and ref_hi == hiG[1], so Green is unchanged and the transform
-   # reduces to a within-sample affine Red -> Green rescaling.
-   ref_lo = stats::median(loG, na.rm = TRUE)
-   ref_hi = stats::median(hiG, na.rm = TRUE)
+   # Common reference anchors across samples default to the median Green anchors (Green
+   # typically has lower background than Red), or use the user-supplied `ref = c(lo, hi)`.
+   # Mapping both channels of every sample to (ref_lo, ref_hi) corrects within-sample
+   # Red/Green dye bias and cross-sample offset/scale drift simultaneously.
+   # For J == 1 and ref == NULL, ref_lo == loG[1] and ref_hi == hiG[1], so Green is unchanged
+   # and the transform reduces to a within-sample affine Red -> Green rescaling.
+   if (is.null(ref)) {
+      ref_lo = stats::median(loG, na.rm = TRUE)
+      ref_hi = stats::median(hiG, na.rm = TRUE)
+   } else {
+      ref_lo = as.numeric(ref[1])
+      ref_hi = as.numeric(ref[2])
+   }
 
    # Pass 2: apply the sample- and channel-specific affine map [lo, hi] -> [ref_lo, ref_hi].
    for (j in seq_len(J)) {
@@ -206,6 +231,7 @@ correct_dye_bias_affine = function(raw, anchor = c(0.50, 0.85))
       raw$oobR$U[, j] = fR(raw$oobR$U[, j])
    }
 
+   raw$dye_bias_ref = c(lo = ref_lo, hi = ref_hi)
    return(raw)
 }
 

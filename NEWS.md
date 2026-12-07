@@ -1,4 +1,5 @@
 # ewastools 1.9.1
+* Add optional `ref = NULL` argument to `correct_dye_bias(..., method = "affine")` to specify fixed target reference anchors `c(lo, hi)` (for chunked processing or projecting new samples onto a cohort's scale), and store the anchors used in `raw$dye_bias_ref`.
 * Add `extended = FALSE` parameter to `read_idats()` to omit importing the four bead-level matrices (`S`, `T`, `N`, `V`) by default, cutting peak memory usage roughly in half while still masking zero-bead observations as `NA`.
 * Make `method = "affine"` the default in `correct_dye_bias()` and update vignettes accordingly.
 * Remove `ENmix` from `Suggests` (its dependency `RPMM` was archived on CRAN).

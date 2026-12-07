@@ -6,7 +6,7 @@
 \alias{beta_values}
 \title{Dye-bias correction and beta-values}
 \usage{
-correct_dye_bias(raw, method = c("affine", "RELIC"), ...)
+correct_dye_bias(raw, method = c("affine", "RELIC"), ref = NULL, ...)
 
 beta_values(raw)
 }
@@ -16,12 +16,20 @@ beta_values(raw)
 \item{method}{Character string selecting the dye-bias correction method: \code{"affine"}
 (default) or \code{"RELIC"}.}
 
+\item{ref}{Optional numeric vector of length 2 (\code{c(lo, hi)} with \code{0 <= lo < hi})
+specifying fixed target reference anchors for \code{method = "affine"}. If \code{NULL}
+(default), the across-sample median Green anchors are used. Useful for chunked processing
+of large cohorts or projecting new samples onto a training cohort's reference
+(\code{train$dye_bias_ref}). Ignored with a warning when \code{method = "RELIC"}.}
+
 \item{...}{Additional arguments passed to the selected method (e.g., \code{anchor} for
 \code{method = "affine"}).}
 }
 \value{
 \code{correct_dye_bias} returns a modified \code{raw} list object with dye-bias corrected
-  intensities in \code{M}, \code{U}, and the out-of-band signals.
+  intensities in \code{M}, \code{U}, and the out-of-band signals. When \code{method = "affine"},
+  the target reference anchors used are recorded in \code{raw$dye_bias_ref} (a named numeric
+  vector \code{c(lo = ..., hi = ...)}).
 
 \code{beta_values} returns a matrix of beta-values with probe IDs as row names and
   sample IDs as column names. If the data was imported with \code{on_disk = TRUE}, an \code{ff}
@@ -36,9 +44,9 @@ channels. Two methods are supported:
     default \code{c(0.50, 0.85)}). For each sample and color channel, estimates a lower (offset)
     anchor from the out-of-band intensities (\code{oobG}/\code{oobR} at quantile \code{anchor[1]})
     and an upper (gain) anchor from the pooled Type I in-band intensities (at quantile
-    \code{anchor[2]}), then affinely maps both channels onto the across-sample median Green
-    anchors. This corrects within-sample dye bias and cross-sample offset/gain drift
-    simultaneously without explicit background subtraction.
+    \code{anchor[2]}), then affinely maps both channels onto common target anchors \code{ref}
+    (by default the across-sample median Green anchors). This corrects within-sample dye bias
+    and cross-sample offset/gain drift simultaneously without explicit background subtraction.
   \item \code{"RELIC"}: an improved version of RELIC using a robust Theil-Sen estimator to
     regress the log-intensities of the red on those of the green normalization control probes
     (\code{NORM_A}/\code{NORM_T} vs. \code{NORM_G}/\code{NORM_C}).
