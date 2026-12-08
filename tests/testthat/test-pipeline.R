@@ -238,3 +238,72 @@ test_that("estimateLC and methylation_score work on real 450K beta values", {
     expect_false(is.na(sc[[1]]))
   }
 })
+
+test_that("full pipeline with on_disk = TRUE (ff) matches in-memory results", {
+  skip_if_not(dir.exists(testthat::test_path("testdata")), "Local demo IDAT files not present.")
+  skip_if_not_installed("ff")
+  k450 = testthat::test_path("testdata/5640269011_R01C01")
+  stopifnot(file.exists(paste0(k450, "_Grn.idat")))
+
+  raw_mem = read_idats(c(k450, k450), quiet = TRUE, on_disk = FALSE)
+  raw_ff  = read_idats(c(k450, k450), quiet = TRUE, on_disk = TRUE)
+
+  # QC helpers
+  expect_identical(control_metrics(raw_mem), control_metrics(raw_ff))
+  expect_equal(check_sex(raw_mem), check_sex(raw_ff))
+
+  # detectionP and detectionP.neg preserve ff storage and match in-memory values
+  dp_mem = detectionP(raw_mem)
+  dp_ff  = detectionP(raw_ff)
+  expect_s3_class(dp_ff$detP, "ff")
+  expect_equal(dp_ff$detP[, ], dp_mem$detP)
+
+  dn_mem = detectionP.neg(raw_mem)
+  dn_ff  = detectionP.neg(raw_ff)
+  expect_s3_class(dn_ff$detP, "ff")
+  expect_equal(dn_ff$detP[, ], dn_mem$detP)
+
+  # eval_detP_cutoffs and drop_samples with detP on ff
+  grDevices::pdf(NULL)
+  on.exit(grDevices::dev.off(), add = TRUE)
+  expect_silent(eval_detP_cutoffs(dp_ff, males = 1L, females = 2L))
+
+  dr_ff = drop_samples(dp_ff, 2L)
+  expect_s3_class(dr_ff$detP, "ff")
+  expect_equal(ncol(dr_ff$detP), 1L)
+
+  # mask() (including zero-masked threshold = 1.0)
+  expect_no_error(mask(dp_ff, 1.0))
+  mk_mem = mask(dp_mem, 0.01)
+  mk_ff  = mask(dp_ff, 0.01)
+  expect_equal(mk_ff$M[, ], mk_mem$M)
+  expect_equal(mk_ff$U[, ], mk_mem$U)
+
+  # correct_dye_bias (affine + RELIC) and beta_values
+  af_mem = correct_dye_bias(mk_mem, method = "affine")
+  af_ff  = correct_dye_bias(mk_ff, method = "affine")
+  expect_equal(af_ff$dye_bias_ref, af_mem$dye_bias_ref)
+  expect_equal(af_ff$M[, ], af_mem$M)
+  expect_equal(af_ff$U[, ], af_mem$U)
+
+  b_mem = beta_values(af_mem)
+  b_ff  = beta_values(af_ff)
+  expect_s3_class(b_ff, "ff")
+  expect_identical(rownames(b_ff), rownames(b_mem))
+  expect_identical(colnames(b_ff), colnames(b_mem))
+  expect_equal(b_ff[, ], b_mem)
+
+  raw_ff_relic = read_idats(c(k450, k450), quiet = TRUE, on_disk = TRUE)
+  rl_mem = correct_dye_bias(raw_mem, method = "RELIC")
+  rl_ff  = correct_dye_bias(raw_ff_relic, method = "RELIC")
+  expect_equal(rl_ff$M[, ], rl_mem$M)
+  expect_equal(rl_ff$U[, ], rl_mem$U)
+
+  # Downstream estimateLC and methylation_score on ff beta matrix
+  expect_equal(estimateLC(b_ff, ref = "Reinius"), estimateLC(b_mem, ref = "Reinius"))
+  sc_mem = suppressWarnings(methylation_score(b_mem, "horvath_clock"))
+  sc_ff  = suppressWarnings(methylation_score(b_ff, "horvath_clock"))
+  expect_false(any(is.na(sc_ff)))
+  expect_equal(sc_ff, sc_mem)
+})
+
