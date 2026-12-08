@@ -232,5 +232,9 @@ test_that("read_manifest prepares harmonized columns and indices for all platfor
     expect_true("index" %in% names(m$controls))
     expect_equal(m$manifest$index, seq_len(nrow(m$manifest)))
     expect_equal(m$controls$index, seq_len(nrow(m$controls)))
+    expect_true(all(c("chrX", "chrY") %in% levels(m$manifest$chr)))
+    expect_true(sum(m$manifest$chr == "chrX", na.rm = TRUE) > 0L)
+    expect_true(sum(m$manifest$chr == "chrY", na.rm = TRUE) > 0L)
+    expect_type(m$manifest$mapinfo, "integer")
   }
 })

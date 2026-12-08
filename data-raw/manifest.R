@@ -419,7 +419,7 @@ MANIFESTS$MSA =
     readr::read_csv(
         skip = 7, # Column names are at line 8
         col_names = TRUE,
-        col_types = "ccicicfffffffffficfcccicccccccccccccccccccccclcicfi",
+        col_types = "ccicicffffffffficifcccicccccccccccccccccccccclcicfi",
         col_select = c(
             ilmn_id = IlmnID,                    # cg25324105_BC11
             probe_id = Name,                     # cg25324105
