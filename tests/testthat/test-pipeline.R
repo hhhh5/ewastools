@@ -258,6 +258,9 @@ test_that("full pipeline with on_disk = TRUE (ff) matches in-memory results", {
   expect_s3_class(dp_ff$detP, "ff")
   expect_equal(dp_ff$detP[, ], dp_mem$detP)
 
+  # sample_qc() on ff matches in-memory (run before mask/correct_dye_bias mutate ff in-place)
+  expect_equal(sample_qc(dp_ff), sample_qc(dp_mem))
+
   dn_mem = detectionP.neg(raw_mem)
   dn_ff  = detectionP.neg(raw_ff)
   expect_s3_class(dn_ff$detP, "ff")
@@ -306,4 +309,57 @@ test_that("full pipeline with on_disk = TRUE (ff) matches in-memory results", {
   expect_false(any(is.na(sc_ff)))
   expect_equal(sc_ff, sc_mem)
 })
+
+test_that("sample_qc returns per-sample summary tibble and handles edge cases", {
+  skip_if_not(dir.exists(testthat::test_path("testdata")), "Local demo IDAT files not present.")
+  k450 = testthat::test_path("testdata/5640269011_R01C01")
+  stopifnot(file.exists(paste0(k450, "_Grn.idat")))
+
+  # Single sample without detP
+  raw1 = read_idats(k450, quiet = TRUE)
+  qc1 = sample_qc(raw1)
+  expect_s3_class(qc1, "tbl_df")
+  expect_equal(nrow(qc1), 1L)
+  expect_true(all(c(
+    "sample_id", "date", "time", "barcode", "position",
+    "ctrl_fail", "ctrl_metrics", "X", "Y",
+    "median_M", "median_U", "bkg_G", "bkg_R",
+    "na_rate", "n_undetected", "snp_outlier"
+  ) %in% names(qc1)))
+  expect_false(qc1$ctrl_fail)
+  expect_type(qc1$ctrl_metrics, "list")
+  expect_s3_class(qc1$ctrl_metrics[[1]], "tbl_df")
+  expect_named(qc1$ctrl_metrics[[1]], c("metric", "value", "threshold", "fail"))
+  expect_equal(nrow(qc1$ctrl_metrics[[1]]), 21L)
+  expect_false(any(qc1$ctrl_metrics[[1]]$fail))
+  expect_true(is.na(qc1$n_undetected))
+  expect_true(is.finite(qc1$snp_outlier))
+  expect_equal(qc1$X, check_sex(raw1)$X)
+  expect_equal(qc1$Y, check_sex(raw1)$Y)
+
+  # Multi-sample with detectionP() (linear) and detectionP.neg() (log10)
+  raw2 = read_idats(c(k450, k450), quiet = TRUE)
+  raw2_p = detectionP(raw2)
+  qc2 = sample_qc(raw2_p, detP_threshold = 0.01)
+  expect_equal(nrow(qc2), 2L)
+  expect_type(qc2$n_undetected, "integer")
+  expect_true(all(!is.na(qc2$n_undetected) & qc2$n_undetected >= 0L & qc2$n_undetected < 0.05 * nrow(raw2$M)))
+  expect_equal(qc2$n_undetected[1], qc2$n_undetected[2])
+
+  raw2_neg = detectionP.neg(raw2)
+  expect_warning(sample_qc(raw2_neg, detP_threshold = 0.01), "log10 scale")
+  qc2_neg = sample_qc(raw2_neg, detP_threshold = -2)
+  expect_true(all(!is.na(qc2_neg$n_undetected) & qc2_neg$n_undetected >= 0L))
+
+  # Simulated control metric failure in sample 2
+  raw2_bad = raw2
+  biotin_high = raw2_bad$controls$index[raw2_bad$controls$group == "STAINING" & raw2_bad$controls$name == "Biotin (High)"]
+  raw2_bad$ctrlG[biotin_high, 2] = 1
+  qc_bad = sample_qc(raw2_bad)
+  expect_equal(qc_bad$ctrl_fail, c(FALSE, TRUE))
+  expect_false(any(qc_bad$ctrl_metrics[[1]]$fail))
+  failed_s2 = qc_bad$ctrl_metrics[[2]]$metric[qc_bad$ctrl_metrics[[2]]$fail]
+  expect_true("Staining Green" %in% failed_s2)
+})
+
 
