@@ -61,6 +61,12 @@ On the \code{MOUSE} BeadChip, the \code{NORM_A}/\code{NORM_G}/\code{NORM_C}/\cod
   DNA. \code{correct_dye_bias(..., method = "RELIC")} emits a warning for \code{MOUSE} data;
   \code{method = "affine"} uses Type I probes directly and does not depend on human normalization
   control probes.
+
+  On \code{EPICv2}, \code{MSA}, and \code{MOUSE} arrays, \code{beta_values()} intentionally
+  retains full probe-design identifiers (\code{ilmn_id}) rather than collapsing replicate probes
+  targeting the same CpG locus. Probes of different designs interrogating the same locus are
+  valuable in downstream EWAS for distinguishing genuine associations from probe-specific
+  artifacts such as off-target hybridization.
 }
 \references{
 {Xu Z, Langie SA, De Boever P, Taylor JA, Niu L. RELIC: a novel dye-bias correction method for Illumina Methylation BeadChip. BMC Genomics. 2017 Jan 3;18(1):4.}
