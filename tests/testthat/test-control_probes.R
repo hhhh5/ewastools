@@ -11,11 +11,15 @@ testthat::test_that("control probe metrics return correct results", {
 
   k450 = read_idats(k450, quiet = TRUE)
   k450_metrics = control_metrics(k450)
+  testthat::expect_s3_class(k450_metrics, "tbl_df")
+  testthat::expect_equal(dim(k450_metrics), c(1L, 21L))
 
   epic = read_idats(epic, quiet = TRUE)
   epic_metrics = control_metrics(epic)
+  testthat::expect_s3_class(epic_metrics, "tbl_df")
+  testthat::expect_equal(dim(epic_metrics), c(1L, 21L))
 
-  metrics = cbind(k450 = k450_metrics, epic = epic_metrics)
+  metrics = cbind(k450 = as.list(k450_metrics), epic = as.list(epic_metrics))
 
   ref = readRDS(testthat::test_path("metrics.rds"))
   testthat::expect_equal(metrics, ref)

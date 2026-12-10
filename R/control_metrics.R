@@ -12,8 +12,8 @@
 #' @param FFPE Set to \code{TRUE} if the FFPE DNA restoration kit was used.
 #' @param metrics Output of \code{control_metrics()}.
 #'
-#' @return For \code{control_metrics}, a list of 21 control metrics (15 for 27K, 17 for MOUSE), each one a numeric vector equal in length to the number of samples.
-#' Each vector has an attribute \code{"threshold"} holding the cut-off recommended by Illumina (samples below the threshold fail).
+#' @return For \code{control_metrics}, a \code{\link[tibble]{tibble}} with one row per sample and 21 control metric columns (15 for 27K, 17 for MOUSE).
+#' Each column has an attribute \code{"threshold"} holding the cut-off recommended by Illumina (samples below the threshold fail).
 #' \item{Restoration}{Success of the FFPE DNA restoration. Green signal of the restoration control relative to background.
 #'   Only evaluated if \code{FFPE = TRUE}.}
 #' \item{Staining Green}{Biotin staining efficiency. Ratio of Biotin (High) to background green signals.}
@@ -95,14 +95,17 @@ control_metrics = function(raw, FFPE = FALSE){
       metrics[[k]] = val
    }
 
-   return(metrics)
+   return(tibble::as_tibble(metrics))
 }
 
 #' @rdname control_metrics
 #' @export
 #' 
 sample_failure = function(metrics){
-   checkmate::assert_list(metrics, min.len = 1)
+   checkmate::assert(
+      checkmate::check_data_frame(metrics, min.cols = 1),
+      checkmate::check_list(metrics, min.len = 1)
+   )
    # Returns TRUE if any metric falls below its threshold (ignoring NA metrics so missing probes
    # neither mask failures in other metrics nor trigger false positives)
    Reduce(`|`, lapply(metrics, \(m) !is.na(m) & m < attr(m, "threshold")))

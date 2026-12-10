@@ -1,4 +1,5 @@
 # ewastools 1.9.1
+* Change `control_metrics()` to return a `tibble` (one row per sample, one column per control metric, preserving per-column `"threshold"` attributes).
 * Add `sample_qc()` to return a per-sample quality control summary tibble combining Illumina control metrics, sex-chromosome intensities, median signal/background levels, missingness/detection failure rates, and SNP outlier log2 odds.
 * Fix shifted `col_types` in `data-raw/manifest.R` and rebuild `inst/extdata/MSA.rds` so `chrX`, `chrY`, and `chrM` are preserved in `chr38` (fixing `check_sex()` and `eval_detP_cutoffs()` on `MSA`) and `mapinfo38` / `probe_rep` are stored as integers.
 * Add optional `ref = NULL` argument to `correct_dye_bias(..., method = "affine")` to specify fixed target reference anchors `c(lo, hi)` (for chunked processing or projecting new samples onto a cohort's scale), and store the anchors used in `raw$dye_bias_ref`.
