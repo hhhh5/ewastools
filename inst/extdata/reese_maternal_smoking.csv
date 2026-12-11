@@ -1,3 +1,6 @@
+# Model: reese2017 (Cord-blood maternal smoking score, 26 CpGs)
+# Publication: Reese SE, et al. Environmental Health Perspectives. 2017;125(4):760-6. DOI:10.1289/EHP333
+# Source: Table S5 (https://doi.org/10.1289/EHP333)
 probe_id,coef
 cg02256631,-0.191
 cg02482603,2.706

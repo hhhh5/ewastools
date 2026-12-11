@@ -1,3 +1,6 @@
+# Model: lee2019 (Placental gestational age, Robust Placental Clock RPC, 1125 CpGs, weeks)
+# Publication: Lee Y, et al. Aging. 2019;11(12):4238-53. DOI:10.18632/aging.102049
+# Source: Supplementary File 1 / SD2 (https://doi.org/10.18632/aging.102049)
 CpGs,Coefficient_RPC,Coefficient_CPC,Coefficient_refined_RPC,Coefficient_sex_classifier
 (Intercept),24.99772133,13.0618205,30.74966212,1.801243875
 cg00009871,-0.124656981,0,-0.818616197,0

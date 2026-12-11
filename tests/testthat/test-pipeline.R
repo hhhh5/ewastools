@@ -185,7 +185,7 @@ test_that("call_genotypes (learn = FALSE/TRUE), snp_outliers, and SNP donor agre
   expect_false(any(is.na(conflicts_int[[1]]$sample1)))
 })
 
-test_that("find_matching_rows and methylation_score edge cases work without IDAT files", {
+test_that("find_matching_rows and episcore edge cases work without IDAT files", {
   # Probe ID matching for legacy, EPICv2, MSA, and MOUSE styles
   expect_equal(
     ewastools:::find_matching_rows(
@@ -195,27 +195,28 @@ test_that("find_matching_rows and methylation_score edge cases work without IDAT
     c(2L, 1L)
   )
 
-  # Edge cases: zero matching probes or all-NA sample returns NA_real_ (not bare intercept)
+  # Edge cases: unknown model errors; missing probes warn with combined absent+NA average
   tiny_beta = matrix(c(0.5, NA_real_, 0.3, NA_real_), nrow = 2, ncol = 2, byrow = TRUE,
                      dimnames = list(c("cg00000029", "cg02256631"), c("ok", "all_na")))
-  expect_null(methylation_score(tiny_beta, "nonexistent_model"))
+  expect_error(episcore(tiny_beta, "nonexistent_model"), "Unknown model")
 
+  # 1 of 26 probes present in rownames (25 absent) + 1 NA in sample 2 => 25.5 of 26 missing on average
   expect_warning(
-    sc_partial <- methylation_score(tiny_beta, "cord_blood:maternal_smoking"),
-    "not found"
+    sc_partial <- episcore(tiny_beta, "reese2017"),
+    "On average, 25\\.5 of 26 probes"
   )
   expect_false(is.na(sc_partial[["ok"]]))
   expect_true(is.na(sc_partial[["all_na"]]))
 
   no_match_beta = tiny_beta[1, , drop = FALSE]
   expect_warning(
-    sc_none <- methylation_score(no_match_beta, "horvath_clock"),
-    "not found"
+    sc_none <- episcore(no_match_beta, "horvath2013"),
+    "On average, 353\\.0 of 353 probes"
   )
   expect_equal(unname(sc_none), c(NA_real_, NA_real_))
 })
 
-test_that("estimateLC and methylation_score work on real 450K beta values", {
+test_that("estimateLC and episcore work on real 450K beta values", {
   skip_if_not(dir.exists(testthat::test_path("testdata")), "Local demo IDAT files not present.")
   k450 = testthat::test_path("testdata/5640269011_R01C01")
   stopifnot(file.exists(paste0(k450, "_Grn.idat")))
@@ -230,12 +231,17 @@ test_that("estimateLC and methylation_score work on real 450K beta values", {
   expect_true(all(unlist(lc_uncon[1]) >= -1e-10))
   expect_equal(sum(unlist(lc_con[1])), 1, tolerance = 1e-6)
 
-  # Methylation scores across all supported models
-  for (mdl in c("cord_blood:maternal_smoking", "cord_blood:gestational_age", "placenta:gestational_age", "horvath_clock")) {
-    sc = suppressWarnings(methylation_score(beta, mdl))
+  # All 12 episcore models return finite numeric scores
+  all_models = c(
+    "horvath2013", "hannum2013", "knight2016", "bohlin2016", "reese2017",
+    "horvath2018", "phenoage2018", "zhang2019", "lee2019", "dnamtl2019",
+    "pedbe2020", "haftorn2021"
+  )
+  for (mdl in all_models) {
+    sc = suppressWarnings(episcore(beta, mdl))
     expect_type(sc, "double")
     expect_length(sc, 1)
-    expect_false(is.na(sc[[1]]))
+    expect_true(is.finite(sc[[1]]))
   }
 })
 
@@ -302,12 +308,17 @@ test_that("full pipeline with on_disk = TRUE (ff) matches in-memory results", {
   expect_equal(rl_ff$M[, ], rl_mem$M)
   expect_equal(rl_ff$U[, ], rl_mem$U)
 
-  # Downstream estimateLC and methylation_score on ff beta matrix
+  # Downstream estimateLC and episcore on ff beta matrix
   expect_equal(estimateLC(b_ff, ref = "Reinius"), estimateLC(b_mem, ref = "Reinius"))
-  sc_mem = suppressWarnings(methylation_score(b_mem, "horvath_clock"))
-  sc_ff  = suppressWarnings(methylation_score(b_ff, "horvath_clock"))
+  sc_mem = suppressWarnings(episcore(b_mem, "horvath2013"))
+  sc_ff  = suppressWarnings(episcore(b_ff, "horvath2013"))
   expect_false(any(is.na(sc_ff)))
   expect_equal(sc_ff, sc_mem)
+
+  zh_mem = suppressWarnings(episcore(b_mem, "zhang2019"))
+  zh_ff  = suppressWarnings(episcore(b_ff, "zhang2019"))
+  expect_false(any(is.na(zh_ff)))
+  expect_equal(zh_ff, zh_mem)
 })
 
 test_that("sample_qc returns per-sample summary tibble and handles edge cases", {

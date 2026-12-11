@@ -7,7 +7,7 @@ The following functionality is offered for the 27K, 450K, EPIC(v1/v2), MSA and M
 - Screen for problematic samples, e.g. failed assays, mislabeled or contaminated samples (`control_metrics`, `check_sex`, `snp_outliers`, `check_snp_agreement`).
 - Compute detection p-values and mask respective data points (`detectionP`, `mask`).
 - Preprocess the data (`correct_dye_bias`, `beta_values`).
-- Estimate leukocyte composition (`estimateLC`) and epigenetic scores (`methylation_score`).
+- Estimate leukocyte composition (`estimateLC`) and epigenetic scores (`episcore`).
 
 **Vignettes:**
 - Recommended QC workflow: <https://hhhh5.github.io/ewastools/articles/exemplary_ewas.html>

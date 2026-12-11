@@ -1,4 +1,5 @@
 # ewastools 1.9.1
+* Replace `methylation_score()` with `episcore()` using standardized year-tagged model names (`horvath2013`, `hannum2013`, `knight2016`, `bohlin2016`, `reese2017`, `horvath2018`, `phenoage2018`, `zhang2019`, `lee2019`, `dnamtl2019`, `pedbe2020`, `haftorn2021`), adding 8 open-access epigenetic clocks, raising an error on unknown model names, and warning with the combined average number of missing (absent + `NA`) probes per sample.
 * Change `control_metrics()` to return a `tibble` (one row per sample, one column per control metric, preserving per-column `"threshold"` attributes).
 * Add `sample_qc()` to return a per-sample quality control summary tibble combining Illumina control metrics, sex-chromosome intensities, median signal/background levels, missingness/detection failure rates, and SNP outlier log2 odds.
 * Fix shifted `col_types` in `data-raw/manifest.R` and rebuild `inst/extdata/MSA.rds` so `chrX`, `chrY`, and `chrM` are preserved in `chr38` (fixing `check_sex()` and `eval_detP_cutoffs()` on `MSA`) and `mapinfo38` / `probe_rep` are stored as integers.
