@@ -1,7 +1,7 @@
 # Model: knight2016 (Cord-blood gestational age, 148 CpGs, weeks)
 # Publication: Knight AK, et al. Genome Biology. 2016;17:206. DOI:10.1186/s13059-016-1068-z
 # Source: Additional File 3 (https://static-content.springer.com/esm/art:10.1186/s13059-016-1068-z/MediaObjects/13059_2016_1068_MOESM3_ESM.csv)
-CpGmarker,CoefficientTraining
+probe_id,coef
 (Intercept),41.72579759
 cg00022866,0.693552169
 cg00466249,-0.825574907

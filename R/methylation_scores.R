@@ -65,7 +65,7 @@ episcore = function(beta, model) {
    if (is.null(spec)) {
       stop(sprintf(
          "Unknown model '%s'. Supported models are: %s.",
-         model, paste(EPISCORE_MODELS, collapse = ", ")
+         model, paste(EPISCORE_SPECS$model, collapse = ", ")
       ), call. = FALSE)
    }
 
@@ -133,19 +133,23 @@ episcore = function(beta, model) {
    return(y)
 }
 
-EPISCORE_MODELS = c(
-   "horvath2013",
-   "hannum2013",
-   "knight2016",
-   "bohlin2016",
-   "reese2017",
-   "horvath2018",
-   "phenoage2018",
-   "zhang2019",
-   "lee2019",
-   "dnamtl2019",
-   "pedbe2020",
-   "haftorn2021"
+# Declarative registry of supported episcore models.
+# Each model's coefficients live in `inst/extdata/<model>.csv` with columns `probe_id,coef`,
+# optional leading `#` provenance comments, and row 1 equal to `"(Intercept)"`.
+EPISCORE_SPECS = tibble::tribble(
+   ~model,         ~scale_sample, ~anti_trafo,
+   "horvath2013",  FALSE,         TRUE,
+   "hannum2013",   FALSE,         FALSE,
+   "knight2016",   FALSE,         FALSE,
+   "bohlin2016",   FALSE,         FALSE,
+   "reese2017",    FALSE,         FALSE,
+   "horvath2018",  FALSE,         TRUE,
+   "phenoage2018", FALSE,         FALSE,
+   "zhang2019",    TRUE,          FALSE,
+   "lee2019",      FALSE,         FALSE,
+   "dnamtl2019",   FALSE,         FALSE,
+   "pedbe2020",    FALSE,         TRUE,
+   "haftorn2021",  FALSE,         FALSE
 )
 
 # Inverse of Horvath's piecewise log/linear age transformation (used by horvath2013, horvath2018, pedbe2020)
@@ -153,83 +157,24 @@ horvath_anti_trafo = function(x, adult.age = 20) {
    ifelse(x < 0, (1 + adult.age) * exp(x) - 1, (1 + adult.age) * x + adult.age)
 }
 
-# Read a 2-column (probe_id, coef) CSV skipping leading `#` provenance comments,
-# whose first data row is "(Intercept)".
-read_intercept_csv = function(filename, skip = "probe_id") {
-   csv_path = system.file("extdata", filename, package = "ewastools")
-   markers = fread(csv_path, skip = skip, select = 1:2, col.names = c("probe_id", "coef"))
-   stopifnot(markers$probe_id[1] == "(Intercept)")
-   list(markers = markers[-1], intercept = markers$coef[1])
-}
-
 #' Load probe weights, intercept, scaling flag, and post-transformation for an episcore model
 #' @noRd
 load_score_model = function(model) {
-   switch(
-      model,
+   idx = match(model, EPISCORE_SPECS$model)
+   if (is.na(idx)) return(NULL)
 
-      "horvath2013" = {
-         csv_path = system.file("extdata", "horvath_clock.csv", package = "ewastools")
-         markers = fread(csv_path, skip = "probe_id", header = TRUE)
-         list(markers = markers, intercept = 0.695507258, scale_sample = FALSE, transform = horvath_anti_trafo)
-      },
+   csv_path = system.file("extdata", paste0(model, ".csv"), package = "ewastools")
+   if (!nzchar(csv_path) || !file.exists(csv_path)) {
+      stop(sprintf("Coefficient file for model '%s' not found.", model), call. = FALSE)
+   }
 
-      "hannum2013" = {
-         m = read_intercept_csv("hannum2013.csv")
-         list(markers = m$markers, intercept = m$intercept, scale_sample = FALSE, transform = identity)
-      },
+   markers = fread(csv_path, skip = "probe_id", select = 1:2, col.names = c("probe_id", "coef"))
+   stopifnot(markers$probe_id[1] == "(Intercept)")
 
-      "knight2016" = {
-         m = read_intercept_csv("13059_2016_1068_MOESM3_ESM.csv", skip = "CpGmarker")
-         list(markers = m$markers, intercept = m$intercept, scale_sample = FALSE, transform = identity)
-      },
-
-      "bohlin2016" = {
-         m = read_intercept_csv("bohlin2016.csv")
-         list(markers = m$markers, intercept = m$intercept, scale_sample = FALSE, transform = identity)
-      },
-
-      "reese2017" = {
-         csv_path = system.file("extdata", "reese_maternal_smoking.csv", package = "ewastools")
-         markers = fread(csv_path, skip = "probe_id", header = TRUE)
-         list(markers = markers, intercept = 0, scale_sample = FALSE, transform = identity)
-      },
-
-      "horvath2018" = {
-         m = read_intercept_csv("horvath2018.csv")
-         list(markers = m$markers, intercept = m$intercept, scale_sample = FALSE, transform = horvath_anti_trafo)
-      },
-
-      "phenoage2018" = {
-         m = read_intercept_csv("phenoage2018.csv")
-         list(markers = m$markers, intercept = m$intercept, scale_sample = FALSE, transform = identity)
-      },
-
-      "zhang2019" = {
-         m = read_intercept_csv("zhang2019.csv")
-         list(markers = m$markers, intercept = m$intercept, scale_sample = TRUE, transform = identity)
-      },
-
-      "lee2019" = {
-         m = read_intercept_csv("102049-SupFile1.csv", skip = "CpGs")
-         list(markers = m$markers, intercept = m$intercept, scale_sample = FALSE, transform = identity)
-      },
-
-      "dnamtl2019" = {
-         m = read_intercept_csv("dnamtl2019.csv")
-         list(markers = m$markers, intercept = m$intercept, scale_sample = FALSE, transform = identity)
-      },
-
-      "pedbe2020" = {
-         m = read_intercept_csv("pedbe2020.csv")
-         list(markers = m$markers, intercept = m$intercept, scale_sample = FALSE, transform = horvath_anti_trafo)
-      },
-
-      "haftorn2021" = {
-         m = read_intercept_csv("haftorn2021.csv")
-         list(markers = m$markers, intercept = m$intercept, scale_sample = FALSE, transform = identity)
-      },
-
-      NULL
+   list(
+      markers      = markers[-1],
+      intercept    = markers$coef[1],
+      scale_sample = EPISCORE_SPECS$scale_sample[idx],
+      transform    = if (EPISCORE_SPECS$anti_trafo[idx]) horvath_anti_trafo else identity
    )
 }
