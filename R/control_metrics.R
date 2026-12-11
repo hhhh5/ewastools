@@ -104,8 +104,8 @@ control_metrics = function(raw, FFPE = FALSE){
 sample_failure = function(metrics){
    checkmate::assert(
       checkmate::check_data_frame(metrics, min.cols = 1),
-      checkmate::check_list(metrics, min.len = 1)
-   )
+      checkmate::check_list(metrics, min.len = 1))
+   
    # Returns TRUE if any metric falls below its threshold (ignoring NA metrics so missing probes
    # neither mask failures in other metrics nor trigger false positives)
    Reduce(`|`, lapply(metrics, \(m) !is.na(m) & m < attr(m, "threshold")))

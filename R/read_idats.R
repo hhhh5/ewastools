@@ -79,7 +79,7 @@ read_idats = function(idat_files, quiet = FALSE, on_disk = FALSE, extended = FAL
    platform = detect_platform(P)
 
    # Deep-copy cached tables so in-place mutations below do not alter `.manifest_cache`
-   m = read_manifest(platform)
+   m = read_manifest(platform, quiet = quiet)
    manifest = copy(m$manifest)
    controls = copy(m$controls)
 

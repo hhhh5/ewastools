@@ -1,4 +1,5 @@
 # ewastools 1.9.1
+* Add `fetch_manifest()` and on-demand downloading + MD5-verified caching (`tools::R_user_dir("ewastools", "cache")`) for platform manifest `.rds` files, with offline override support via `options(ewastools.manifest_dir = ...)` / `EWASTOOLS_MANIFEST_DIR`.
 * Replace `methylation_score()` with `episcore()` using standardized year-tagged model names (`horvath2013`, `hannum2013`, `knight2016`, `bohlin2016`, `reese2017`, `horvath2018`, `phenoage2018`, `zhang2019`, `lee2019`, `dnamtl2019`, `pedbe2020`, `haftorn2021`), adding 8 open-access epigenetic clocks, raising an error on unknown model names, and warning with the combined average number of missing (absent + `NA`) probes per sample.
 * Change `control_metrics()` to return a `tibble` (one row per sample, one column per control metric, preserving per-column `"threshold"` attributes).
 * Add `sample_qc()` to return a per-sample quality control summary tibble combining Illumina control metrics, sex-chromosome intensities, median signal/background levels, missingness/detection failure rates, and SNP outlier log2 odds.

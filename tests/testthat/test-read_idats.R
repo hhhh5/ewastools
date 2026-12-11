@@ -238,3 +238,52 @@ test_that("read_manifest prepares harmonized columns and indices for all platfor
     expect_type(m$manifest$mapinfo, "integer")
   }
 })
+
+test_that("fetch_manifest downloads, verifies MD5, caches, and respects overrides", {
+  rds_27k = tryCatch(ewastools:::locate_manifest("27K", quiet = TRUE), error = function(e) "")
+  skip_if_not(nzchar(rds_27k) && file.exists(rds_27k), "27K.rds manifest not available.")
+
+  # Use a local file:// source and temporary cache dir so no network or home dir is touched
+  src_dir = tempfile("manifest_src_")
+  cache_dir = tempfile("manifest_cache_")
+  dir.create(src_dir)
+  on.exit(unlink(c(src_dir, cache_dir), recursive = TRUE), add = TRUE)
+  file.copy(rds_27k, file.path(src_dir, "27K.rds"))
+
+  old_opts = options(
+    ewastools.cache_dir = cache_dir,
+    ewastools.manifest_url = paste0("file://", normalizePath(src_dir, winslash = "/")),
+    ewastools.manifest_dir = NULL
+  )
+  on.exit(options(old_opts), add = TRUE)
+
+  # First call downloads and verifies MD5
+  p1 = fetch_manifest("27K", quiet = TRUE)
+  expect_named(p1, "27K")
+  expect_true(file.exists(p1[["27K"]]))
+  expect_equal(unname(tools::md5sum(p1[["27K"]])), unname(ewastools:::MANIFEST_MD5[["27K"]]))
+
+  # Second call reuses cached file without re-downloading (even if source is removed)
+  unlink(file.path(src_dir, "27K.rds"))
+  p2 = fetch_manifest("27K", quiet = TRUE)
+  expect_identical(p1, p2)
+
+  # Corrupted file fails MD5 check and is discarded without clobbering cache
+  writeBin(raw(16), file.path(src_dir, "27K.rds"))
+  expect_error(fetch_manifest("27K", overwrite = TRUE, quiet = TRUE), "MD5 checksum mismatch")
+  expect_equal(unname(tools::md5sum(p1[["27K"]])), unname(ewastools:::MANIFEST_MD5[["27K"]]))
+
+  # Offline manifest_dir override takes precedence
+  override_dir = tempfile("manifest_override_")
+  dir.create(override_dir)
+  on.exit(unlink(override_dir, recursive = TRUE), add = TRUE)
+  file.copy(rds_27k, file.path(override_dir, "27K.rds"))
+  options(ewastools.manifest_dir = override_dir)
+  expect_equal(
+    normalizePath(ewastools:::locate_manifest("27K", quiet = TRUE)),
+    normalizePath(file.path(override_dir, "27K.rds"))
+  )
+
+  expect_error(fetch_manifest("NOT_A_PLATFORM", quiet = TRUE))
+})
+
