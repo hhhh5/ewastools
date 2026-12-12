@@ -2,3 +2,36 @@ url: https://hhhh5.github.io/ewastools/
 template:
   bootstrap: 5
 
+reference:
+- title: Import & Data Management
+  desc: Import IDAT files, manage sample subsets, and fetch manifests or GEO metadata.
+  contents:
+  - read_idats
+  - drop_samples
+  - fetch_manifest
+  - fetch_gse_meta
+
+- title: Quality Control
+  desc: Screen assays using BeadArray controls, detection p-values, and sex checks.
+  contents:
+  - sample_qc
+  - control_metrics
+  - detectionP
+  - check_sex
+
+- title: Preprocessing
+  desc: Correct dye bias and compute methylation beta-values.
+  contents:
+  - correct_dye_bias
+
+- title: Genotyping & Sample Tracking
+  desc: Call SNP probe genotypes to detect contamination and verify sample identity.
+  contents:
+  - call_genotypes
+  - check_snp_agreement
+
+- title: Cell Composition & Epigenetic Scores
+  desc: Estimate cell-type proportions and compute epigenetic clocks and scores.
+  contents:
+  - estimateLC
+  - episcore
