@@ -86,3 +86,13 @@ Epigenetics (2019) 11:15
 ## Author
 
 Jonathan Heiss
+
+## Examples
+
+``` r
+if (FALSE) { # \dontrun{
+raw = read_idats("9976861004_R01C01") |>
+  detectionP() |>
+  mask(0.01)
+} # }
+```

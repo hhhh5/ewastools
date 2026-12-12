@@ -10,7 +10,7 @@ MSA and Mouse (experimental) BeadChips:
   (`detectionP`, `mask`).
 - Preprocess the data (`correct_dye_bias`, `beta_values`).
 - Estimate leukocyte composition (`estimateLC`) and epigenetic scores
-  (`methylation_score`).
+  (`episcore`).
 
 **Vignettes:** - Recommended QC workflow:
 <https://hhhh5.github.io/ewastools/articles/exemplary_ewas.html> -

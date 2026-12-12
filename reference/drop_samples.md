@@ -25,3 +25,12 @@ drop_samples(raw, j = NULL)
 ## Value
 
 A modified `raw` object without the dropped samples.
+
+## Examples
+
+``` r
+if (FALSE) { # \dontrun{
+raw = read_idats(c("sample1", "sample2"))
+raw = drop_samples(raw, 2L)
+} # }
+```

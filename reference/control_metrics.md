@@ -29,9 +29,10 @@ sample_failure(metrics)
 
 ## Value
 
-For `control_metrics`, a list of 21 control metrics (15 for 27K, 17 for
-MOUSE), each one a numeric vector equal in length to the number of
-samples. Each vector has an attribute `"threshold"` holding the cut-off
+For `control_metrics`, a
+[`tibble`](https://tibble.tidyverse.org/reference/tibble.html) with one
+row per sample and 21 control metric columns (15 for 27K, 17 for MOUSE).
+Each column has an attribute `"threshold"` holding the cut-off
 recommended by Illumina (samples below the threshold fail).
 
 - Restoration:
@@ -141,3 +142,21 @@ metrics.
 
 You can download the Software Guide at
 <https://support.illumina.com/downloads/beadarray-controls-reporter-software-guide-1000000004009.html>
+
+## Examples
+
+``` r
+# Flag samples falling below Illumina control thresholds
+metrics = tibble::tibble(
+  `Staining Green` = structure(c(12.0, 2.5), threshold = 5),
+  `Extension Red`  = structure(c(10.5, 9.8), threshold = 5)
+)
+sample_failure(metrics)
+#> [1] FALSE  TRUE
+
+if (FALSE) { # \dontrun{
+raw = read_idats("9976861004_R01C01")
+ctrls = control_metrics(raw)
+sample_failure(ctrls)
+} # }
+```

@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ewastools</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.9</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.9.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -25,6 +25,7 @@
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="../search.json"></form></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/hhhh5/ewastools/" aria-label="GitHub"><span class="fa fab fa-github fa-lg"></span></a></li>
       </ul></div>
 
 
@@ -37,9 +38,9 @@
     </div>
 
     <div class="section level2">
-      <h2 id="all-functions">All functions<a class="anchor" aria-label="anchor" href="#all-functions"></a></h2>
+      <h2 id="import-data-management">Import &amp; Data Management<a class="anchor" aria-label="anchor" href="#import-data-management"></a></h2>
 
-
+      <div class="section-desc"><p>Import IDAT files, manage sample subsets, and fetch manifests or GEO metadata.</p></div>
 
       <dl></dl></div><div class="section level2">
 
@@ -48,45 +49,47 @@
 
       <dl><dt>
 
-          <code><a href="MethylationScores.html">methylation_score()</a></code>
+          <code><a href="read_idats.html">read_idats()</a></code>
 
         </dt>
-        <dd>Various methylation scores</dd>
+        <dd>Read .idat files</dd>
 
         <dt>
 
-          <code><a href="Preprocessing.html">correct_dye_bias()</a></code> <code><a href="Preprocessing.html">beta_values()</a></code>
+          <code><a href="drop_samples.html">drop_samples()</a></code>
 
         </dt>
-        <dd>Dye-bias correction and beta-values</dd>
+        <dd>Drop samples</dd>
 
         <dt>
 
-          <code><a href="call_genotypes.html">call_genotypes()</a></code> <code><a href="call_genotypes.html">snp_outliers()</a></code>
+          <code><a href="fetch_manifest.html">fetch_manifest()</a></code>
 
         </dt>
-        <dd>Genotype calling</dd>
+        <dd>Download and cache BeadChip manifests</dd>
 
         <dt>
 
-          <code><a href="cell_composition.html">estimateLC()</a></code>
+          <code><a href="fetch_gse_meta.html">fetch_gse_meta()</a></code>
 
         </dt>
-        <dd>Cell composition estimation</dd>
+        <dd>Fetch sample metadata for a GEO Series (GSE)</dd>
+      </dl></div><div class="section level2">
+      <h2 id="quality-control">Quality Control<a class="anchor" aria-label="anchor" href="#quality-control"></a></h2>
 
-        <dt>
+      <div class="section-desc"><p>Screen assays using BeadArray controls, detection p-values, and sex checks.</p></div>
 
-          <code><a href="check_sex.html">check_sex()</a></code> <code><a href="check_sex.html">predict_sex()</a></code>
+      <dl></dl></div><div class="section level2">
+
+
+
+
+      <dl><dt>
+
+          <code><a href="sample_qc.html">sample_qc()</a></code>
 
         </dt>
-        <dd>Infer the sex of sample donors</dd>
-
-        <dt>
-
-          <code><a href="check_snp_agreement.html">check_snp_agreement()</a></code> <code><a href="check_snp_agreement.html">enumerate_sample_donors()</a></code>
-
-        </dt>
-        <dd>Check agreement of genetic fingerprint between samples</dd>
+        <dd>Per-sample quality control summary</dd>
 
         <dt>
 
@@ -104,30 +107,79 @@
 
         <dt>
 
-          <code><a href="drop_samples.html">drop_samples()</a></code>
+          <code><a href="check_sex.html">check_sex()</a></code> <code><a href="check_sex.html">predict_sex()</a></code>
 
         </dt>
-        <dd>Drop samples</dd>
+        <dd>Infer the sex of sample donors</dd>
+      </dl></div><div class="section level2">
+      <h2 id="preprocessing">Preprocessing<a class="anchor" aria-label="anchor" href="#preprocessing"></a></h2>
+
+      <div class="section-desc"><p>Correct dye bias and compute methylation beta-values.</p></div>
+
+      <dl></dl></div><div class="section level2">
+
+
+
+
+      <dl><dt>
+
+          <code><a href="Preprocessing.html">correct_dye_bias()</a></code> <code><a href="Preprocessing.html">beta_values()</a></code>
+
+        </dt>
+        <dd>Dye-bias correction and beta-values</dd>
+      </dl></div><div class="section level2">
+      <h2 id="genotyping-sample-tracking">Genotyping &amp; Sample Tracking<a class="anchor" aria-label="anchor" href="#genotyping-sample-tracking"></a></h2>
+
+      <div class="section-desc"><p>Call SNP probe genotypes to detect contamination and verify sample identity.</p></div>
+
+      <dl></dl></div><div class="section level2">
+
+
+
+
+      <dl><dt>
+
+          <code><a href="call_genotypes.html">call_genotypes()</a></code> <code><a href="call_genotypes.html">snp_outliers()</a></code>
+
+        </dt>
+        <dd>Genotype calling</dd>
 
         <dt>
 
-          <code><a href="fetch_gse_meta.html">fetch_gse_meta()</a></code>
+          <code><a href="check_snp_agreement.html">check_snp_agreement()</a></code> <code><a href="check_snp_agreement.html">enumerate_sample_donors()</a></code>
 
         </dt>
-        <dd>Fetch sample metadata for a GEO Series (GSE)</dd>
+        <dd>Check agreement of genetic fingerprint between samples</dd>
+      </dl></div><div class="section level2">
+      <h2 id="cell-composition-epigenetic-scores">Cell Composition &amp; Epigenetic Scores<a class="anchor" aria-label="anchor" href="#cell-composition-epigenetic-scores"></a></h2>
+
+      <div class="section-desc"><p>Estimate cell-type proportions and compute epigenetic clocks and scores.</p></div>
+
+      <dl></dl></div><div class="section level2">
+
+
+
+
+      <dl><dt>
+
+          <code><a href="cell_composition.html">estimateLC()</a></code>
+
+        </dt>
+        <dd>Cell composition estimation</dd>
 
         <dt>
 
-          <code><a href="read_idats.html">read_idats()</a></code>
+          <code><a href="episcore.html">episcore()</a></code>
 
         </dt>
-        <dd>Read .idat files</dd>
+        <dd>Epigenetic scores and clocks</dd>
       </dl></div>
-  </main></div>
+  </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
+    </nav></aside></div>
 
 
     <footer><div class="pkgdown-footer-left">
-  <p>Developed by Jonathan Heiss.</p>
+  <p>Developed by Jonathan Heiss, Allan C. Just.</p>
 </div>
 
 <div class="pkgdown-footer-right">

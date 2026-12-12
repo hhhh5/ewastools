@@ -5,7 +5,7 @@ Import and annotate the data from .idat files.
 ## Usage
 
 ``` r
-read_idats(idat_files, quiet = FALSE, on_disk = FALSE)
+read_idats(idat_files, quiet = FALSE, on_disk = FALSE, extended = FALSE)
 ```
 
 ## Arguments
@@ -31,6 +31,12 @@ read_idats(idat_files, quiet = FALSE, on_disk = FALSE)
   If `TRUE`, data will be stored on disk using the `ff` package. This
   will be slower but enables processing datasets larger than memory.
 
+- extended:
+
+  If `TRUE`, also import the bead-level standard deviation (`S`, `T`)
+  and bead-count (`N`, `V`) matrices. Defaults to `FALSE`, which halves
+  peak memory usage while still masking zero-bead observations as `NA`.
+
 ## Value
 
 A list containing
@@ -53,19 +59,23 @@ A list containing
 
 - S:
 
-  Standard deviations of the bead intensities underlying `M`
+  Standard deviations of the bead intensities underlying `M` (only if
+  `extended = TRUE`)
 
 - T:
 
-  Standard deviations of the bead intensities underlying `U`
+  Standard deviations of the bead intensities underlying `U` (only if
+  `extended = TRUE`)
 
 - N:
 
   Number of beads from which average intensities in `M` were derived
+  (only if `extended = TRUE`)
 
 - V:
 
   Number of beads from which average intensities in `U` were derived
+  (only if `extended = TRUE`)
 
 - controls:
 

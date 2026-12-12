@@ -59,3 +59,19 @@ intensities as the Hodges-Lehmann estimators of the midpoint between
 recorded male and female samples. Samples with low X and high Y
 intensities are predicted as male, samples with high X and low Y
 intensities are predicted as female.
+
+## Examples
+
+``` r
+# Predict sex from normalized X and Y chromosome intensities
+X = c(0.55, 0.57, 0.56, 1.02, 1.05, 1.03)
+Y = c(1.10, 1.08, 1.12, 0.15, 0.12, 0.14)
+predict_sex(X, Y, male = 1:3, female = 4:6)
+#> [1] m m m f f f
+#> Levels: m f
+
+if (FALSE) { # \dontrun{
+raw = read_idats("9976861004_R01C01") |> correct_dye_bias()
+xy  = check_sex(raw)
+} # }
+```

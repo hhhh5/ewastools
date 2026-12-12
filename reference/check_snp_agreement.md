@@ -57,3 +57,17 @@ not being outliers) exceeds 0.9.
 ## Author
 
 Jonathan Heiss
+
+## Examples
+
+``` r
+set.seed(1)
+d1 = sample(c(0.05, 0.50, 0.95), 30, replace = TRUE)
+d2 = sample(c(0.05, 0.50, 0.95), 30, replace = TRUE)
+snps = cbind(S1 = d1, S2 = d1, S3 = d2, S4 = d2)
+gt = call_genotypes(snps, learn = FALSE)
+enumerate_sample_donors(gt)
+#> [1] 1 1 2 2
+check_snp_agreement(gt, donor_ids = c("A", "A", "B", "B"), sample_ids = colnames(snps))
+#> NULL
+```

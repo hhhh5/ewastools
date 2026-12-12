@@ -69,3 +69,17 @@ Epigenomics. 2017 Jan;9(1):13-20.
 
 Middleton LYM, et al. Saliva cell type DNA methylation reference panel
 for epidemiology studies in children. 2020 Sep;
+
+## Examples
+
+``` r
+# Estimate leukocyte proportions on a synthetic beta matrix matching the Lolipop markers
+ref_mat = as.matrix(read.table(system.file("extdata", "Lolipop.txt", package = "ewastools")))
+weights = c(0.60, 0.03, 0.01, 0.28, 0.08)
+beta = matrix(pmin(pmax(as.numeric(ref_mat %*% weights), 0.01), 0.99),
+              ncol = 1, dimnames = list(rownames(ref_mat), "sample1"))
+estimateLC(beta, ref = "Lolipop", constrained = TRUE)
+#>           NE         EO         BA        LY         MO
+#>        <num>      <num>      <num>     <num>      <num>
+#> 1: 0.5999248 0.02999896 0.01000777 0.2800219 0.08004663
+```

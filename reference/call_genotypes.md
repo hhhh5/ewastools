@@ -87,3 +87,14 @@ for using the called genotypes to track samples.
 ## Author
 
 Jonathan Heiss
+
+## Examples
+
+``` r
+set.seed(1)
+snps = matrix(sample(c(0.05, 0.50, 0.95), 60, replace = TRUE), nrow = 20, ncol = 3)
+snps = pmin(pmax(snps + rnorm(60, 0, 0.01), 0.01), 0.99)
+gt = call_genotypes(snps, learn = FALSE)
+snp_outliers(gt)
+#> [1] -5.559961 -5.577316 -5.682307
+```

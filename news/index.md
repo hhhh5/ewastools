@@ -1,5 +1,54 @@
 # Changelog
 
+## ewastools 1.9.1
+
+- Add
+  [`fetch_manifest()`](https://hhhh5.github.io/ewastools/reference/fetch_manifest.md)
+  and on-demand downloading + MD5-verified caching
+  (`tools::R_user_dir("ewastools", "cache")`) for platform manifest
+  `.rds` files, with offline override support via
+  `options(ewastools.manifest_dir = ...)` / `EWASTOOLS_MANIFEST_DIR`.
+- Replace `methylation_score()` with
+  [`episcore()`](https://hhhh5.github.io/ewastools/reference/episcore.md)
+  using standardized year-tagged model names (`horvath2013`,
+  `hannum2013`, `knight2016`, `bohlin2016`, `reese2017`, `horvath2018`,
+  `phenoage2018`, `zhang2019`, `lee2019`, `dnamtl2019`, `pedbe2020`,
+  `haftorn2021`), adding 8 open-access epigenetic clocks, raising an
+  error on unknown model names, and warning with the combined average
+  number of missing (absent + `NA`) probes per sample.
+- Change
+  [`control_metrics()`](https://hhhh5.github.io/ewastools/reference/control_metrics.md)
+  to return a `tibble` (one row per sample, one column per control
+  metric, preserving per-column `"threshold"` attributes).
+- Add
+  [`sample_qc()`](https://hhhh5.github.io/ewastools/reference/sample_qc.md)
+  to return a per-sample quality control summary tibble combining
+  Illumina control metrics, sex-chromosome intensities, median
+  signal/background levels, missingness/detection failure rates, and SNP
+  outlier log2 odds.
+- Fix shifted `col_types` in `data-raw/manifest.R` and rebuild
+  `inst/extdata/MSA.rds` so `chrX`, `chrY`, and `chrM` are preserved in
+  `chr38` (fixing
+  [`check_sex()`](https://hhhh5.github.io/ewastools/reference/check_sex.md)
+  and
+  [`eval_detP_cutoffs()`](https://hhhh5.github.io/ewastools/reference/detectionP.md)
+  on `MSA`) and `mapinfo38` / `probe_rep` are stored as integers.
+- Add optional `ref = NULL` argument to
+  `correct_dye_bias(..., method = "affine")` to specify fixed target
+  reference anchors `c(lo, hi)` (for chunked processing or projecting
+  new samples onto a cohort’s scale), and store the anchors used in
+  `raw$dye_bias_ref`.
+- Add `extended = FALSE` parameter to
+  [`read_idats()`](https://hhhh5.github.io/ewastools/reference/read_idats.md)
+  to omit importing the four bead-level matrices (`S`, `T`, `N`, `V`) by
+  default, cutting peak memory usage roughly in half while still masking
+  zero-bead observations as `NA`.
+- Make `method = "affine"` the default in
+  [`correct_dye_bias()`](https://hhhh5.github.io/ewastools/reference/Preprocessing.md)
+  and update vignettes accordingly.
+- Remove `ENmix` from `Suggests` (its dependency `RPMM` was archived on
+  CRAN).
+
 ## ewastools 1.9
 
 ### New
@@ -52,11 +101,10 @@
   [`mask()`](https://hhhh5.github.io/ewastools/reference/detectionP.md).
 - Use `log10(0.01)` threshold instead of `0.01` in
   [`detectionP.neg()`](https://hhhh5.github.io/ewastools/reference/detectionP.md).
-- Fix
-  [`methylation_score()`](https://hhhh5.github.io/ewastools/reference/MethylationScores.md)
-  in case of missing probes: previously, `NA`s caused errors for on-disk
-  (`ff`) matrices, and samples with no observed model probes silently
-  returned the bare model intercept instead of `NA`.
+- Fix `methylation_score()` in case of missing probes: previously, `NA`s
+  caused errors for on-disk (`ff`) matrices, and samples with no
+  observed model probes silently returned the bare model intercept
+  instead of `NA`.
 - Fix single-sample / single-sex dimension dropping (`drop = FALSE`) in
   [`eval_detP_cutoffs()`](https://hhhh5.github.io/ewastools/reference/detectionP.md)
   and
@@ -131,17 +179,19 @@
 ## ewastools 1.7
 
 - Saliva cell composition prediction
-- Test `detectionP.minfi` for compatibility
-- Drop `normalize`
+- Test
+  [`detectionP.minfi()`](https://hhhh5.github.io/ewastools/reference/detectionP.md)
+  for compatibility
+- Drop `normalize()`
 
 ## ewastools 1.6
 
-- `read_idats`: extract Sentrix barcode and position from .idat files,
-  stored in `meta` data.table
-  (92eb8df289a473fa0c06471be197db1953e39efd0)
-- `call_genotypes`: use pre-specified parameters for SNP mixture model
-  by default, i.e., `learn=FALSE`
-  (507abceeb8db572d72089e423678f3cd5a7f6769)
+- [`read_idats()`](https://hhhh5.github.io/ewastools/reference/read_idats.md):
+  extract Sentrix barcode and position from .idat files, stored in
+  `meta` data.table (92eb8df289a473fa0c06471be197db1953e39efd0)
+- [`call_genotypes()`](https://hhhh5.github.io/ewastools/reference/call_genotypes.md):
+  use pre-specified parameters for SNP mixture model by default, i.e.,
+  `learn=FALSE` (507abceeb8db572d72089e423678f3cd5a7f6769)
 - Update recommedation of pre-processing workflow: call
   [`mask()`](https://hhhh5.github.io/ewastools/reference/detectionP.md)
   after

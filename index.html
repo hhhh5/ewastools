@@ -4,14 +4,14 @@
 <meta charset="UTF-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<title>EWAS Tools • ewastools</title>
+<title>Tools for Epigenome-Wide Association Studies • ewastools</title>
 <script src="deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
-<script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><meta property="og:title" content="EWAS Tools">
-<meta name="description" content="Collection of useful functions for working with DNA methylation micro-array data.">
-<meta property="og:description" content="Collection of useful functions for working with DNA methylation micro-array data.">
+<script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><meta property="og:title" content="Tools for Epigenome-Wide Association Studies">
+<meta name="description" content="Provides tools for importing, quality control, preprocessing, and downstream analysis of Illumina DNA methylation microarray data (27K, 450K, EPIC, MSA, and Mouse arrays). Includes BeadArray control metrics, detection p-values (Heiss and Just 2019 &lt;doi:10.1186/s13148-019-0615-3&gt;), dye-bias correction, sex prediction, SNP-based sample identity and contamination checks (Heiss and Just 2018 &lt;doi:10.1186/s13148-018-0504-1&gt;), leukocyte composition estimation, and published epigenetic clocks and scores.">
+<meta property="og:description" content="Provides tools for importing, quality control, preprocessing, and downstream analysis of Illumina DNA methylation microarray data (27K, 450K, EPIC, MSA, and Mouse arrays). Includes BeadArray control metrics, detection p-values (Heiss and Just 2019 &lt;doi:10.1186/s13148-019-0615-3&gt;), dye-bias correction, sex prediction, SNP-based sample identity and contamination checks (Heiss and Just 2018 &lt;doi:10.1186/s13148-018-0504-1&gt;), leukocyte composition estimation, and published epigenetic clocks and scores.">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -21,7 +21,7 @@
 
     <a class="navbar-brand me-2" href="index.html">ewastools</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.9</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.9.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -45,6 +45,7 @@
 <li class="nav-item"><form class="form-inline" role="search">
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="search.json">
 </form></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/hhhh5/ewastools/" aria-label="GitHub"><span class="fa fab fa-github fa-lg"></span></a></li>
       </ul>
 </div>
 
@@ -61,7 +62,7 @@
 <li>Screen for problematic samples, e.g. failed assays, mislabeled or contaminated samples (<code>control_metrics</code>, <code>check_sex</code>, <code>snp_outliers</code>, <code>check_snp_agreement</code>).</li>
 <li>Compute detection p-values and mask respective data points (<code>detectionP</code>, <code>mask</code>).</li>
 <li>Preprocess the data (<code>correct_dye_bias</code>, <code>beta_values</code>).</li>
-<li>Estimate leukocyte composition (<code>estimateLC</code>) and epigenetic scores (<code>methylation_score</code>).</li>
+<li>Estimate leukocyte composition (<code>estimateLC</code>) and epigenetic scores (<code>episcore</code>).</li>
 </ul>
 <p><strong>Vignettes:</strong> - Recommended QC workflow: <a href="https://hhhh5.github.io/ewastools/articles/exemplary_ewas.html" class="uri">https://hhhh5.github.io/ewastools/articles/exemplary_ewas.html</a> - Sample tracking and cell type deconvolution benchmark (<code>GSE250556</code>): <a href="https://hhhh5.github.io/ewastools/articles/benchmark_gse250556.html" class="uri">https://hhhh5.github.io/ewastools/articles/benchmark_gse250556.html</a> - Dye-bias correction benchmark (<code>GSE174422</code> and <code>GSE174390</code>): <a href="https://hhhh5.github.io/ewastools/articles/benchmark_dye_bias.html" class="uri">https://hhhh5.github.io/ewastools/articles/benchmark_dye_bias.html</a></p>
 <p>Package documentation is available at <a href="https://hhhh5.github.io/ewastools/" class="uri">https://hhhh5.github.io/ewastools/</a>.</p>
@@ -69,7 +70,15 @@
 <p>A second paper (open access) describing the improved detection p-values implemented in <code>ewastools</code> can be found at <a href="https://doi.org/10.1186/s13148-019-0615-3" class="external-link uri">https://doi.org/10.1186/s13148-019-0615-3</a>.</p>
 <p><strong>For installation please run <code>devtools::install_github("hhhh5/ewastools")</code></strong></p>
 </div>
-  </main><aside class="col-md-3"><div class="license">
+  </main><aside class="col-md-3"><div class="links">
+<h2 data-toc-skip>Links</h2>
+<ul class="list-unstyled">
+<li><a href="https://github.com/hhhh5/ewastools/" class="external-link">Browse source code</a></li>
+<li><a href="https://github.com/hhhh5/ewastools/issues" class="external-link">Report a bug</a></li>
+</ul>
+</div>
+
+<div class="license">
 <h2 data-toc-skip>License</h2>
 <ul class="list-unstyled">
 <li><a href="LICENSE.html">Full license</a></li>
@@ -88,7 +97,8 @@
 <div class="developers">
 <h2 data-toc-skip>Developers</h2>
 <ul class="list-unstyled">
-<li>Jonathan Heiss <br><small class="roles"> Maintainer </small>   </li>
+<li>Jonathan Heiss <br><small class="roles"> Author, maintainer </small>   </li>
+<li>Allan C. Just <br><small class="roles"> Author </small>   </li>
 </ul>
 </div>
 
@@ -99,7 +109,7 @@
 
 
     <footer><div class="pkgdown-footer-left">
-  <p>Developed by Jonathan Heiss.</p>
+  <p>Developed by Jonathan Heiss, Allan C. Just.</p>
 </div>
 
 <div class="pkgdown-footer-right">

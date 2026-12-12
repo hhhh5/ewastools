@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ewastools</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.9</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.9.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -25,6 +25,7 @@
 <li class="active nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="../search.json"></form></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/hhhh5/ewastools/" aria-label="GitHub"><span class="fa fab fa-github fa-lg"></span></a></li>
       </ul></div>
 
 
@@ -34,9 +35,21 @@
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>Changelog</h1>
-
+      <small>Source: <a href="https://github.com/hhhh5/ewastools/blob/master/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.9.1" id="ewastools-191">ewastools 1.9.1<a class="anchor" aria-label="anchor" href="#ewastools-191"></a></h2>
+<ul><li>Add <code><a href="../reference/fetch_manifest.html">fetch_manifest()</a></code> and on-demand downloading + MD5-verified caching (<code>tools::R_user_dir("ewastools", "cache")</code>) for platform manifest <code>.rds</code> files, with offline override support via <code>options(ewastools.manifest_dir = ...)</code> / <code>EWASTOOLS_MANIFEST_DIR</code>.</li>
+<li>Replace <code>methylation_score()</code> with <code><a href="../reference/episcore.html">episcore()</a></code> using standardized year-tagged model names (<code>horvath2013</code>, <code>hannum2013</code>, <code>knight2016</code>, <code>bohlin2016</code>, <code>reese2017</code>, <code>horvath2018</code>, <code>phenoage2018</code>, <code>zhang2019</code>, <code>lee2019</code>, <code>dnamtl2019</code>, <code>pedbe2020</code>, <code>haftorn2021</code>), adding 8 open-access epigenetic clocks, raising an error on unknown model names, and warning with the combined average number of missing (absent + <code>NA</code>) probes per sample.</li>
+<li>Change <code><a href="../reference/control_metrics.html">control_metrics()</a></code> to return a <code>tibble</code> (one row per sample, one column per control metric, preserving per-column <code>"threshold"</code> attributes).</li>
+<li>Add <code><a href="../reference/sample_qc.html">sample_qc()</a></code> to return a per-sample quality control summary tibble combining Illumina control metrics, sex-chromosome intensities, median signal/background levels, missingness/detection failure rates, and SNP outlier log2 odds.</li>
+<li>Fix shifted <code>col_types</code> in <code>data-raw/manifest.R</code> and rebuild <code>inst/extdata/MSA.rds</code> so <code>chrX</code>, <code>chrY</code>, and <code>chrM</code> are preserved in <code>chr38</code> (fixing <code><a href="../reference/check_sex.html">check_sex()</a></code> and <code><a href="../reference/detectionP.html">eval_detP_cutoffs()</a></code> on <code>MSA</code>) and <code>mapinfo38</code> / <code>probe_rep</code> are stored as integers.</li>
+<li>Add optional <code>ref = NULL</code> argument to <code>correct_dye_bias(..., method = "affine")</code> to specify fixed target reference anchors <code>c(lo, hi)</code> (for chunked processing or projecting new samples onto a cohort’s scale), and store the anchors used in <code>raw$dye_bias_ref</code>.</li>
+<li>Add <code>extended = FALSE</code> parameter to <code><a href="../reference/read_idats.html">read_idats()</a></code> to omit importing the four bead-level matrices (<code>S</code>, <code>T</code>, <code>N</code>, <code>V</code>) by default, cutting peak memory usage roughly in half while still masking zero-bead observations as <code>NA</code>.</li>
+<li>Make <code>method = "affine"</code> the default in <code><a href="../reference/Preprocessing.html">correct_dye_bias()</a></code> and update vignettes accordingly.</li>
+<li>Remove <code>ENmix</code> from <code>Suggests</code> (its dependency <code>RPMM</code> was archived on CRAN).</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.9" id="ewastools-19">ewastools 1.9<a class="anchor" aria-label="anchor" href="#ewastools-19"></a></h2>
 <div class="section level3">
@@ -57,7 +70,7 @@
 <li>Extracting <code>sample_id</code> via <code>strsplit(..., "/")</code> failed on Windows backslash paths. It now uses <code><a href="https://rdrr.io/r/base/basename.html" class="external-link">basename()</a></code>.</li>
 <li>Fix order of calling pre-processing functions in <code>exemplary_ewas</code>: <code><a href="../reference/check_sex.html">check_sex()</a></code> should be called before <code><a href="../reference/detectionP.html">mask()</a></code>.</li>
 <li>Use <code>log10(0.01)</code> threshold instead of <code>0.01</code> in <code><a href="../reference/detectionP.html">detectionP.neg()</a></code>.</li>
-<li>Fix <code><a href="../reference/MethylationScores.html">methylation_score()</a></code> in case of missing probes: previously, <code>NA</code>s caused errors for on-disk (<code>ff</code>) matrices, and samples with no observed model probes silently returned the bare model intercept instead of <code>NA</code>.</li>
+<li>Fix <code>methylation_score()</code> in case of missing probes: previously, <code>NA</code>s caused errors for on-disk (<code>ff</code>) matrices, and samples with no observed model probes silently returned the bare model intercept instead of <code>NA</code>.</li>
 <li>Fix single-sample / single-sex dimension dropping (<code>drop = FALSE</code>) in <code><a href="../reference/detectionP.html">eval_detP_cutoffs()</a></code> and <code><a href="../reference/detectionP.html">detectionP.minfi()</a></code>.</li>
 <li>Fix <code><a href="../reference/drop_samples.html">drop_samples()</a></code> when passing an empty index (<code>integer(0)</code>, e.g. when no samples fail QC). This previously dropped all samples instead of keeping them.</li>
 <li>Fix <code><a href="../reference/control_metrics.html">control_metrics()</a></code> bisulfite conversion I probe selection across platforms: include <code>C3</code>/<code>U3</code> on <code>27K</code>/<code>450K</code>, and adjust <code>EPICv1</code>/<code>EPICv2</code> red-channel probes to <code>C3</code>–<code>C5</code>/<code>U3</code>–<code>U5</code> following Illumina’s shifted numbering.</li>
@@ -100,16 +113,16 @@
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.7" id="ewastools-17">ewastools 1.7<a class="anchor" aria-label="anchor" href="#ewastools-17"></a></h2>
 <ul><li>Saliva cell composition prediction</li>
-<li>Test <code>detectionP.minfi</code> for compatibility</li>
-<li>Drop <code>normalize</code>
+<li>Test <code><a href="../reference/detectionP.html">detectionP.minfi()</a></code> for compatibility</li>
+<li>Drop <code>normalize()</code>
 </li>
 </ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.6" id="ewastools-16">ewastools 1.6<a class="anchor" aria-label="anchor" href="#ewastools-16"></a></h2>
 <ul><li>
-<code>read_idats</code>: extract Sentrix barcode and position from .idat files, stored in <code>meta</code> data.table (92eb8df289a473fa0c06471be197db1953e39efd0)</li>
+<code><a href="../reference/read_idats.html">read_idats()</a></code>: extract Sentrix barcode and position from .idat files, stored in <code>meta</code> data.table (92eb8df289a473fa0c06471be197db1953e39efd0)</li>
 <li>
-<code>call_genotypes</code>: use pre-specified parameters for SNP mixture model by default, i.e., <code>learn=FALSE</code> (507abceeb8db572d72089e423678f3cd5a7f6769)</li>
+<code><a href="../reference/call_genotypes.html">call_genotypes()</a></code>: use pre-specified parameters for SNP mixture model by default, i.e., <code>learn=FALSE</code> (507abceeb8db572d72089e423678f3cd5a7f6769)</li>
 <li>Update recommedation of pre-processing workflow: call <code><a href="../reference/detectionP.html">mask()</a></code> after <code><a href="../reference/check_sex.html">check_sex()</a></code> (eb54d1b0d74d2b0231db6e03a8c60710abd42e09)</li>
 <li>Add some unit tests</li>
 <li>Fix: some bisulfite conversion control probes were ignored due to inconsistent naming (24233ffcbea4337b9a7d4d3060b03b484d5ba01c)</li>
@@ -119,7 +132,7 @@
 
 
     <footer><div class="pkgdown-footer-left">
-  <p>Developed by Jonathan Heiss.</p>
+  <p>Developed by Jonathan Heiss, Allan C. Just.</p>
 </div>
 
 <div class="pkgdown-footer-right">

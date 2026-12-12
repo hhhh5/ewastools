@@ -19,7 +19,7 @@ enumerate_sample_donors on the other hand infers donor IDs in case they are unkn
 
     <a class="navbar-brand me-2" href="../index.html">ewastools</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.9</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.9.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -37,6 +37,7 @@ enumerate_sample_donors on the other hand infers donor IDs in case they are unkn
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="../search.json"></form></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/hhhh5/ewastools/" aria-label="GitHub"><span class="fa fab fa-github fa-lg"></span></a></li>
       </ul></div>
 
 
@@ -46,7 +47,7 @@ enumerate_sample_donors on the other hand infers donor IDs in case they are unkn
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>Check agreement of genetic fingerprint between samples</h1>
-
+      <small class="dont-index">Source: <a href="https://github.com/hhhh5/ewastools/blob/master/R/check_snp_agreement.R" class="external-link"><code>R/check_snp_agreement.R</code></a></small>
       <div class="d-none name"><code>check_snp_agreement.Rd</code></div>
     </div>
 
@@ -104,12 +105,26 @@ probability of the observations not being outliers) exceeds 0.9.</p>
     <p>Jonathan Heiss</p>
     </div>
 
+    <div class="section level2">
+    <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">d1</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sample.html" class="external-link">sample</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.05</span>, <span class="fl">0.50</span>, <span class="fl">0.95</span><span class="op">)</span>, <span class="fl">30</span>, replace <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">d2</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sample.html" class="external-link">sample</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.05</span>, <span class="fl">0.50</span>, <span class="fl">0.95</span><span class="op">)</span>, <span class="fl">30</span>, replace <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">snps</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span>S1 <span class="op">=</span> <span class="va">d1</span>, S2 <span class="op">=</span> <span class="va">d1</span>, S3 <span class="op">=</span> <span class="va">d2</span>, S4 <span class="op">=</span> <span class="va">d2</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">gt</span> <span class="op">=</span> <span class="fu"><a href="call_genotypes.html">call_genotypes</a></span><span class="op">(</span><span class="va">snps</span>, learn <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">enumerate_sample_donors</span><span class="op">(</span><span class="va">gt</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 1 1 2 2</span>
+<span class="r-in"><span><span class="fu">check_snp_agreement</span><span class="op">(</span><span class="va">gt</span>, donor_ids <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"A"</span>, <span class="st">"A"</span>, <span class="st">"B"</span>, <span class="st">"B"</span><span class="op">)</span>, sample_ids <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">colnames</a></span><span class="op">(</span><span class="va">snps</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> NULL</span>
+<span class="r-in"><span></span></span>
+</code></pre></div>
+    </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside></div>
 
 
     <footer><div class="pkgdown-footer-left">
-  <p>Developed by Jonathan Heiss.</p>
+  <p>Developed by Jonathan Heiss, Allan C. Just.</p>
 </div>
 
 <div class="pkgdown-footer-right">
