@@ -61,6 +61,13 @@ male and female subjects for various p-value thresholds, in order to empirically
 Finally, \code{mask()} masks all observations with detection p-values above a specified threshold,
 i.e., sets the corresponding intensities in \code{M} and \code{U} to \code{NA}.
 }
+\examples{
+\dontrun{
+raw = read_idats("9976861004_R01C01") |>
+  detectionP() |>
+  mask(0.01)
+}
+}
 \references{
 {Heiss JA, Just AC. Improved filtering of DNA methylation microarray data by detection
 p-values and its impact on downstream analyses. Clinical Epigenetics (2019) 11:15}

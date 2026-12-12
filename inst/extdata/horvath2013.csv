@@ -1,4 +1,9 @@
+# Model: horvath2013 (Multi-tissue DNAm age, 353 CpGs, years)
+# Publication: Horvath S. Genome Biology. 2013;14:R115. DOI:10.1186/gb-2013-14-10-r115
+# Source: Additional File 3 (https://horvath.genetics.ucla.edu/html/dnamage/AdditionalFile3.csv)
+# Note: Uses Horvath inverse age transformation (adult.age = 20).
 probe_id,coef
+(Intercept),0.695507258
 cg00075967,0.12933661
 cg00374717,0.005017857
 cg00864867,1.59976405
@@ -291,7 +296,7 @@ cg16408394,-1.719195146
 cg16419345,0.282563693
 cg16744741,-0.3462842
 cg16899442,-0.153803786
-cg16984944,-5.94E-06
+cg16984944,-5.94e-06
 cg17274064,-0.000157189
 cg17324128,-0.569717328
 cg17338403,-0.645058713

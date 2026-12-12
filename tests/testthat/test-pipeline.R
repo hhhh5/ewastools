@@ -31,8 +31,10 @@ test_that("detectionP, detectionP.neg, mask, eval_detP_cutoffs, correct_dye_bias
     expect_true(all(is.na(raw_masked$U[high_p, 1])))
   }
 
-  # correct_dye_bias() and beta_values()
+  # correct_dye_bias() (default "affine") and beta_values()
   raw_corr = correct_dye_bias(raw)
+  expect_named(raw_corr$dye_bias_ref, c("lo", "hi"))
+  expect_true(raw_corr$dye_bias_ref["hi"] > raw_corr$dye_bias_ref["lo"])
   beta = beta_values(raw_corr)
   expect_true(is.matrix(beta))
   expect_equal(dim(beta), dim(raw$M))
@@ -41,19 +43,47 @@ test_that("detectionP, detectionP.neg, mask, eval_detP_cutoffs, correct_dye_bias
   b_vals = beta[!is.na(beta)]
   expect_true(all(b_vals > 0 & b_vals < 1))
 
-  # correct_dye_bias(..., method = "affine") preserves masked NAs and accepts custom anchor
-  b_aff = beta_values(correct_dye_bias(raw_masked, method = "affine"))
-  expect_equal(dim(b_aff), dim(raw$M))
-  expect_equal(unname(is.na(b_aff)), is.na(raw_masked$M) | is.na(raw_masked$U))
-  vals = b_aff[!is.na(b_aff)]
-  expect_true(all(vals > 0 & vals < 1))
+  # Passing ref = train$dye_bias_ref reproduces full-cohort normalization on a single sample
+  raw_one = drop_samples(raw, 2L)
+  raw_one_proj = correct_dye_bias(raw_one, ref = raw_corr$dye_bias_ref)
+  expect_equal(raw_one_proj$dye_bias_ref, raw_corr$dye_bias_ref)
+  expect_equal(raw_one_proj$M[, 1], raw_corr$M[, 1])
+  expect_equal(raw_one_proj$U[, 1], raw_corr$U[, 1])
 
+  # Explicit custom ref maps both channels onto the specified target anchors
+  raw_fixed = correct_dye_bias(raw_one, ref = c(400, 10000))
+  expect_equal(raw_fixed$dye_bias_ref, c(lo = 400, hi = 10000))
+  expect_equal(
+    stats::median(c(raw_fixed$oobG$M[, 1], raw_fixed$oobG$U[, 1]), na.rm = TRUE),
+    400, tolerance = 1e-6
+  )
+  expect_equal(
+    stats::median(c(raw_fixed$oobR$M[, 1], raw_fixed$oobR$U[, 1]), na.rm = TRUE),
+    400, tolerance = 1e-6
+  )
+
+  # Both dye-bias methods preserve masked NAs and produce valid betas
+  for (m in c("affine", "RELIC")) {
+    b_m = beta_values(correct_dye_bias(raw_masked, method = m))
+    expect_equal(dim(b_m), dim(raw$M))
+    expect_equal(unname(is.na(b_m)), is.na(raw_masked$M) | is.na(raw_masked$U))
+    vals = b_m[!is.na(b_m)]
+    expect_true(all(vals > 0 & vals < 1))
+  }
+
+  b_aff = beta_values(correct_dye_bias(raw_masked, method = "affine"))
   b_aff_custom = beta_values(correct_dye_bias(raw_masked, method = "affine", anchor = c(0.25, 0.90)))
   expect_equal(dim(b_aff_custom), dim(raw$M))
   expect_false(isTRUE(all.equal(b_aff, b_aff_custom)))
 
+  expect_warning(correct_dye_bias(raw_one, method = "RELIC", ref = c(400, 10000)), "ignored")
   expect_error(correct_dye_bias(raw, method = "unknown"))
   expect_error(correct_dye_bias(raw, method = "affine", anchor = c(-0.1, 0.85)))
+  expect_error(correct_dye_bias(raw_one, ref = c(500, 500)))
+  expect_error(correct_dye_bias(raw_one, ref = c(1000, 500)))
+  expect_error(correct_dye_bias(raw_one, ref = c(-10, 500)))
+  expect_error(correct_dye_bias(raw_one, ref = c(400, NA)))
+  expect_error(correct_dye_bias(raw_one, ref = 400))
 })
 
 test_that("check_sex computes normalized X and Y intensities", {
@@ -155,7 +185,7 @@ test_that("call_genotypes (learn = FALSE/TRUE), snp_outliers, and SNP donor agre
   expect_false(any(is.na(conflicts_int[[1]]$sample1)))
 })
 
-test_that("find_matching_rows and methylation_score edge cases work without IDAT files", {
+test_that("find_matching_rows and episcore edge cases work without IDAT files", {
   # Probe ID matching for legacy, EPICv2, MSA, and MOUSE styles
   expect_equal(
     ewastools:::find_matching_rows(
@@ -165,27 +195,28 @@ test_that("find_matching_rows and methylation_score edge cases work without IDAT
     c(2L, 1L)
   )
 
-  # Edge cases: zero matching probes or all-NA sample returns NA_real_ (not bare intercept)
+  # Edge cases: unknown model errors; missing probes warn with combined absent+NA average
   tiny_beta = matrix(c(0.5, NA_real_, 0.3, NA_real_), nrow = 2, ncol = 2, byrow = TRUE,
                      dimnames = list(c("cg00000029", "cg02256631"), c("ok", "all_na")))
-  expect_null(methylation_score(tiny_beta, "nonexistent_model"))
+  expect_error(episcore(tiny_beta, "nonexistent_model"), "Unknown model")
 
+  # 1 of 26 probes present in rownames (25 absent) + 1 NA in sample 2 => 25.5 of 26 missing on average
   expect_warning(
-    sc_partial <- methylation_score(tiny_beta, "cord_blood:maternal_smoking"),
-    "not found"
+    sc_partial <- episcore(tiny_beta, "reese2017"),
+    "On average, 25\\.5 of 26 probes"
   )
   expect_false(is.na(sc_partial[["ok"]]))
   expect_true(is.na(sc_partial[["all_na"]]))
 
   no_match_beta = tiny_beta[1, , drop = FALSE]
   expect_warning(
-    sc_none <- methylation_score(no_match_beta, "horvath_clock"),
-    "not found"
+    sc_none <- episcore(no_match_beta, "horvath2013"),
+    "On average, 353\\.0 of 353 probes"
   )
   expect_equal(unname(sc_none), c(NA_real_, NA_real_))
 })
 
-test_that("estimateLC and methylation_score work on real 450K beta values", {
+test_that("estimateLC and episcore work on real 450K beta values", {
   skip_if_not(dir.exists(testthat::test_path("testdata")), "Local demo IDAT files not present.")
   k450 = testthat::test_path("testdata/5640269011_R01C01")
   stopifnot(file.exists(paste0(k450, "_Grn.idat")))
@@ -200,11 +231,146 @@ test_that("estimateLC and methylation_score work on real 450K beta values", {
   expect_true(all(unlist(lc_uncon[1]) >= -1e-10))
   expect_equal(sum(unlist(lc_con[1])), 1, tolerance = 1e-6)
 
-  # Methylation scores across all supported models
-  for (mdl in c("cord_blood:maternal_smoking", "cord_blood:gestational_age", "placenta:gestational_age", "horvath_clock")) {
-    sc = suppressWarnings(methylation_score(beta, mdl))
+  # All 12 episcore models return finite numeric scores
+  all_models = c(
+    "horvath2013", "hannum2013", "knight2016", "bohlin2016", "reese2017",
+    "horvath2018", "phenoage2018", "zhang2019", "lee2019", "dnamtl2019",
+    "pedbe2020", "haftorn2021"
+  )
+  for (mdl in all_models) {
+    sc = suppressWarnings(episcore(beta, mdl))
     expect_type(sc, "double")
     expect_length(sc, 1)
-    expect_false(is.na(sc[[1]]))
+    expect_true(is.finite(sc[[1]]))
   }
 })
+
+test_that("full pipeline with on_disk = TRUE (ff) matches in-memory results", {
+  skip_if_not(dir.exists(testthat::test_path("testdata")), "Local demo IDAT files not present.")
+  skip_if_not_installed("ff")
+  k450 = testthat::test_path("testdata/5640269011_R01C01")
+  stopifnot(file.exists(paste0(k450, "_Grn.idat")))
+
+  raw_mem = read_idats(c(k450, k450), quiet = TRUE, on_disk = FALSE)
+  raw_ff  = read_idats(c(k450, k450), quiet = TRUE, on_disk = TRUE)
+
+  # QC helpers
+  expect_identical(control_metrics(raw_mem), control_metrics(raw_ff))
+  expect_equal(check_sex(raw_mem), check_sex(raw_ff))
+
+  # detectionP and detectionP.neg preserve ff storage and match in-memory values
+  dp_mem = detectionP(raw_mem)
+  dp_ff  = detectionP(raw_ff)
+  expect_s3_class(dp_ff$detP, "ff")
+  expect_equal(dp_ff$detP[, ], dp_mem$detP)
+
+  # sample_qc() on ff matches in-memory (run before mask/correct_dye_bias mutate ff in-place)
+  expect_equal(sample_qc(dp_ff), sample_qc(dp_mem))
+
+  dn_mem = detectionP.neg(raw_mem)
+  dn_ff  = detectionP.neg(raw_ff)
+  expect_s3_class(dn_ff$detP, "ff")
+  expect_equal(dn_ff$detP[, ], dn_mem$detP)
+
+  # eval_detP_cutoffs and drop_samples with detP on ff
+  grDevices::pdf(NULL)
+  on.exit(grDevices::dev.off(), add = TRUE)
+  expect_silent(eval_detP_cutoffs(dp_ff, males = 1L, females = 2L))
+
+  dr_ff = drop_samples(dp_ff, 2L)
+  expect_s3_class(dr_ff$detP, "ff")
+  expect_equal(ncol(dr_ff$detP), 1L)
+
+  # mask() (including zero-masked threshold = 1.0)
+  expect_no_error(mask(dp_ff, 1.0))
+  mk_mem = mask(dp_mem, 0.01)
+  mk_ff  = mask(dp_ff, 0.01)
+  expect_equal(mk_ff$M[, ], mk_mem$M)
+  expect_equal(mk_ff$U[, ], mk_mem$U)
+
+  # correct_dye_bias (affine + RELIC) and beta_values
+  af_mem = correct_dye_bias(mk_mem, method = "affine")
+  af_ff  = correct_dye_bias(mk_ff, method = "affine")
+  expect_equal(af_ff$dye_bias_ref, af_mem$dye_bias_ref)
+  expect_equal(af_ff$M[, ], af_mem$M)
+  expect_equal(af_ff$U[, ], af_mem$U)
+
+  b_mem = beta_values(af_mem)
+  b_ff  = beta_values(af_ff)
+  expect_s3_class(b_ff, "ff")
+  expect_identical(rownames(b_ff), rownames(b_mem))
+  expect_identical(colnames(b_ff), colnames(b_mem))
+  expect_equal(b_ff[, ], b_mem)
+
+  raw_ff_relic = read_idats(c(k450, k450), quiet = TRUE, on_disk = TRUE)
+  rl_mem = correct_dye_bias(raw_mem, method = "RELIC")
+  rl_ff  = correct_dye_bias(raw_ff_relic, method = "RELIC")
+  expect_equal(rl_ff$M[, ], rl_mem$M)
+  expect_equal(rl_ff$U[, ], rl_mem$U)
+
+  # Downstream estimateLC and episcore on ff beta matrix
+  expect_equal(estimateLC(b_ff, ref = "Reinius"), estimateLC(b_mem, ref = "Reinius"))
+  sc_mem = suppressWarnings(episcore(b_mem, "horvath2013"))
+  sc_ff  = suppressWarnings(episcore(b_ff, "horvath2013"))
+  expect_false(any(is.na(sc_ff)))
+  expect_equal(sc_ff, sc_mem)
+
+  zh_mem = suppressWarnings(episcore(b_mem, "zhang2019"))
+  zh_ff  = suppressWarnings(episcore(b_ff, "zhang2019"))
+  expect_false(any(is.na(zh_ff)))
+  expect_equal(zh_ff, zh_mem)
+})
+
+test_that("sample_qc returns per-sample summary tibble and handles edge cases", {
+  skip_if_not(dir.exists(testthat::test_path("testdata")), "Local demo IDAT files not present.")
+  k450 = testthat::test_path("testdata/5640269011_R01C01")
+  stopifnot(file.exists(paste0(k450, "_Grn.idat")))
+
+  # Single sample without detP
+  raw1 = read_idats(k450, quiet = TRUE)
+  qc1 = sample_qc(raw1)
+  expect_s3_class(qc1, "tbl_df")
+  expect_equal(nrow(qc1), 1L)
+  expect_true(all(c(
+    "sample_id", "date", "time", "barcode", "position",
+    "ctrl_fail", "ctrl_metrics", "X", "Y",
+    "median_M", "median_U", "bkg_G", "bkg_R",
+    "na_rate", "n_undetected", "snp_outlier"
+  ) %in% names(qc1)))
+  expect_false(qc1$ctrl_fail)
+  expect_type(qc1$ctrl_metrics, "list")
+  expect_s3_class(qc1$ctrl_metrics[[1]], "tbl_df")
+  expect_named(qc1$ctrl_metrics[[1]], c("metric", "value", "threshold", "fail"))
+  expect_equal(nrow(qc1$ctrl_metrics[[1]]), 21L)
+  expect_false(any(qc1$ctrl_metrics[[1]]$fail))
+  expect_true(is.na(qc1$n_undetected))
+  expect_true(is.finite(qc1$snp_outlier))
+  expect_equal(qc1$X, check_sex(raw1)$X)
+  expect_equal(qc1$Y, check_sex(raw1)$Y)
+
+  # Multi-sample with detectionP() (linear) and detectionP.neg() (log10)
+  raw2 = read_idats(c(k450, k450), quiet = TRUE)
+  raw2_p = detectionP(raw2)
+  qc2 = sample_qc(raw2_p, detP_threshold = 0.01)
+  expect_equal(nrow(qc2), 2L)
+  expect_type(qc2$n_undetected, "integer")
+  expect_true(all(!is.na(qc2$n_undetected) & qc2$n_undetected >= 0L & qc2$n_undetected < 0.05 * nrow(raw2$M)))
+  expect_equal(qc2$n_undetected[1], qc2$n_undetected[2])
+
+  raw2_neg = detectionP.neg(raw2)
+  expect_warning(sample_qc(raw2_neg, detP_threshold = 0.01), "log10 scale")
+  qc2_neg = sample_qc(raw2_neg, detP_threshold = -2)
+  expect_true(all(!is.na(qc2_neg$n_undetected) & qc2_neg$n_undetected >= 0L))
+
+  # Simulated control metric failure in sample 2
+  raw2_bad = raw2
+  biotin_high = raw2_bad$controls$index[raw2_bad$controls$group == "STAINING" & raw2_bad$controls$name == "Biotin (High)"]
+  raw2_bad$ctrlG[biotin_high, 2] = 1
+  qc_bad = sample_qc(raw2_bad)
+  expect_equal(qc_bad$ctrl_fail, c(FALSE, TRUE))
+  expect_false(any(qc_bad$ctrl_metrics[[1]]$fail))
+  failed_s2 = qc_bad$ctrl_metrics[[2]]$metric[qc_bad$ctrl_metrics[[2]]$fail]
+  expect_true("Staining Green" %in% failed_s2)
+})
+
+

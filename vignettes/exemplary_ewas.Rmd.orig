@@ -115,7 +115,7 @@ meth = ewastools::read_idats(pheno$gsm, quiet = TRUE, on_disk = FALSE)
 The entire pre-processing, including filtering by detection p-values, dye-bias correction and conversion into beta-values, can be done in one line ...
 
 ```
-beta = meth |> detectionP() |> mask(0.01) |> correct_dye_bias() |> beta_values()
+beta = meth |> detectionP() |> mask(0.01) |> correct_dye_bias(method = "affine") |> beta_values()
 ```
 
 ... but we will break it up in order to describe the various steps.
@@ -179,11 +179,10 @@ Infinium BeadChips use two fluorescent dyes that are linked to the nucleotides u
 A and T nucleotides are linked with a red dye (the red color channel), G and C nucleotides are linked with a green dye (green color channel). Uncorrected data usually feature higher intensities in the red color channel, the so-called dye bias.
 For probes of Infinium type II design, which use separate color channels to measure the methylated and unmethylated signal, this results in a shifted distribution of beta-values.
 (Probes of Infinium design type I are not affected, as they measure both signals in the same color channel.)
-Dye-bias correction normalizes the red and green color channel.
-`ewastools` provides an improved version of RELIC ([Xu et al., 2017](https://doi.org/10.1186/s12864-016-3426-3)) using robust Theil-Sen estimators.
+Dye-bias correction aligns the red and green color channels. `method = "affine"` maps each sample's out-of-band and Type I intensity anchor quantiles onto a common green reference (removing both dye bias and performing cross-sample normalization), 
 
 ```{r}
-meth = ewastools::correct_dye_bias(meth)
+meth = ewastools::correct_dye_bias(meth, method = "affine")
 ```
 
 I advise against normalization as it does little to protect against batch effects but can result in the removal of genuine biological signal.
@@ -286,12 +285,12 @@ In this case, we use the pre-specified model as the dataset is quite small and m
 genotypes = ewastools::call_genotypes(snps, learn = FALSE)
 ```
 
-`snp_outliers()` returns the average log odds of belonging to the outlier component across all SNP probes. I recommend to flag samples with a score greater than -4 for exclusion.
+`snp_outliers()` returns the average log odds of belonging to the outlier component across all SNP probes. I recommend to flag samples with a score greater than -2 for exclusion.
 
 ```{r}
 pheno$outlier = ewastools::snp_outliers(genotypes)
-pheno[outlier > -4 ,.(gsm, X, Y, outlier)]
-pheno[outlier > -4 ,exclude := TRUE] # flag sample
+pheno[outlier > -2 ,.(gsm, X, Y, outlier)]
+pheno[outlier > -2 ,exclude := TRUE] # flag sample
 ```
 
 The one sample failing this check is the same sample that did not belong to either the male or female cluster in the plot above.

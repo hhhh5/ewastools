@@ -4,7 +4,7 @@
 \alias{read_idats}
 \title{Read .idat files}
 \usage{
-read_idats(idat_files, quiet = FALSE, on_disk = FALSE)
+read_idats(idat_files, quiet = FALSE, on_disk = FALSE, extended = FALSE)
 }
 \arguments{
 \item{idat_files}{Character vector of relative or absolute filepaths without
@@ -21,6 +21,10 @@ All .idat files are assumed to be from the same platform.}
 
 \item{on_disk}{If \code{TRUE}, data will be stored on disk using the \code{ff} package.
 This will be slower but enables processing datasets larger than memory.}
+
+\item{extended}{If \code{TRUE}, also import the bead-level standard deviation (\code{S}, \code{T})
+and bead-count (\code{N}, \code{V}) matrices. Defaults to \code{FALSE}, which halves peak
+memory usage while still masking zero-bead observations as \code{NA}.}
 }
 \value{
 A list containing
@@ -28,10 +32,10 @@ A list containing
 \item{manifest}{A data.table describing the probes}
 \item{M}{Intensities of probes targeting methylated sequences}
 \item{U}{Intensities of probes targeting unmethylated sequences}
-\item{S}{Standard deviations of the bead intensities underlying \code{M}}
-\item{T}{Standard deviations of the bead intensities underlying \code{U}}
-\item{N}{Number of beads from which average intensities in \code{M} were derived}
-\item{V}{Number of beads from which average intensities in \code{U} were derived}
+\item{S}{Standard deviations of the bead intensities underlying \code{M} (only if \code{extended = TRUE})}
+\item{T}{Standard deviations of the bead intensities underlying \code{U} (only if \code{extended = TRUE})}
+\item{N}{Number of beads from which average intensities in \code{M} were derived (only if \code{extended = TRUE})}
+\item{V}{Number of beads from which average intensities in \code{U} were derived (only if \code{extended = TRUE})}
 \item{controls}{A data.table describing the control probes}
 \item{ctrlG}{Intensities of the control probes in the green color channel}
 \item{ctrlR}{Intensities of the control probes in the red color channel}

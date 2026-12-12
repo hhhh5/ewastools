@@ -29,6 +29,15 @@
 #' @return \code{enumerate_sample_donors} returns an integer vector of inferred donor IDs, one for
 #' each sample. Samples with the same ID share the same genetic fingerprint.
 #'
+#' @examples
+#' set.seed(1)
+#' d1 = sample(c(0.05, 0.50, 0.95), 30, replace = TRUE)
+#' d2 = sample(c(0.05, 0.50, 0.95), 30, replace = TRUE)
+#' snps = cbind(S1 = d1, S2 = d1, S3 = d2, S4 = d2)
+#' gt = call_genotypes(snps, learn = FALSE)
+#' enumerate_sample_donors(gt)
+#' check_snp_agreement(gt, donor_ids = c("A", "A", "B", "B"), sample_ids = colnames(snps))
+#'
 check_snp_agreement = function(genotypes, donor_ids, sample_ids) {
 
    checkmate::assert_list(genotypes)

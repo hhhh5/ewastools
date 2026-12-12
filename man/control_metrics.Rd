@@ -17,8 +17,8 @@ sample_failure(metrics)
 \item{metrics}{Output of \code{control_metrics()}.}
 }
 \value{
-For \code{control_metrics}, a list of 21 control metrics (15 for 27K, 17 for MOUSE), each one a numeric vector equal in length to the number of samples.
-Each vector has an attribute \code{"threshold"} holding the cut-off recommended by Illumina (samples below the threshold fail).
+For \code{control_metrics}, a \code{\link[tibble]{tibble}} with one row per sample and 21 control metric columns (15 for 27K, 17 for MOUSE).
+Each column has an attribute \code{"threshold"} holding the cut-off recommended by Illumina (samples below the threshold fail).
 \item{Restoration}{Success of the FFPE DNA restoration. Green signal of the restoration control relative to background.
   Only evaluated if \code{FFPE = TRUE}.}
 \item{Staining Green}{Biotin staining efficiency. Ratio of Biotin (High) to background green signals.}
@@ -53,4 +53,19 @@ the threshold for any of the control metrics.
 \note{
 You can download the Software Guide at
 \url{https://support.illumina.com/downloads/beadarray-controls-reporter-software-guide-1000000004009.html}
+}
+\examples{
+# Flag samples falling below Illumina control thresholds
+metrics = tibble::tibble(
+  `Staining Green` = structure(c(12.0, 2.5), threshold = 5),
+  `Extension Red`  = structure(c(10.5, 9.8), threshold = 5)
+)
+sample_failure(metrics)
+
+\dontrun{
+raw = read_idats("9976861004_R01C01")
+ctrls = control_metrics(raw)
+sample_failure(ctrls)
+}
+
 }

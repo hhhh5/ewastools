@@ -15,16 +15,19 @@
 #' @param quiet If \code{TRUE}, suppresses the progress bar (useful for RMarkdown scripts).
 #' @param on_disk If \code{TRUE}, data will be stored on disk using the \code{ff} package.
 #'    This will be slower but enables processing datasets larger than memory.
+#' @param extended If \code{TRUE}, also import the bead-level standard deviation (\code{S}, \code{T})
+#'    and bead-count (\code{N}, \code{V}) matrices. Defaults to \code{FALSE}, which halves peak
+#'    memory usage while still masking zero-bead observations as \code{NA}.
 #'
 #' @return A list containing
 #' \item{platform}{Name of the BeadChip (27K/450K/EPICv1/EPICv2/MSA/MOUSE)}
 #' \item{manifest}{A data.table describing the probes}
 #' \item{M}{Intensities of probes targeting methylated sequences}
 #' \item{U}{Intensities of probes targeting unmethylated sequences}
-#' \item{S}{Standard deviations of the bead intensities underlying \code{M}}
-#' \item{T}{Standard deviations of the bead intensities underlying \code{U}}
-#' \item{N}{Number of beads from which average intensities in \code{M} were derived}
-#' \item{V}{Number of beads from which average intensities in \code{U} were derived}
+#' \item{S}{Standard deviations of the bead intensities underlying \code{M} (only if \code{extended = TRUE})}
+#' \item{T}{Standard deviations of the bead intensities underlying \code{U} (only if \code{extended = TRUE})}
+#' \item{N}{Number of beads from which average intensities in \code{M} were derived (only if \code{extended = TRUE})}
+#' \item{V}{Number of beads from which average intensities in \code{U} were derived (only if \code{extended = TRUE})}
 #' \item{controls}{A data.table describing the control probes}
 #' \item{ctrlG}{Intensities of the control probes in the green color channel}
 #' \item{ctrlR}{Intensities of the control probes in the red color channel}
@@ -46,11 +49,12 @@
 #'
 #' @export
 #'
-read_idats = function(idat_files, quiet = FALSE, on_disk = FALSE)
+read_idats = function(idat_files, quiet = FALSE, on_disk = FALSE, extended = FALSE)
 {
    checkmate::assert_character(idat_files, min.len = 1, any.missing = FALSE)
    checkmate::assert_flag(quiet)
    checkmate::assert_flag(on_disk)
+   checkmate::assert_flag(extended)
 
    if (on_disk) {
       if(!requireNamespace("ff", quietly = TRUE))
@@ -75,7 +79,7 @@ read_idats = function(idat_files, quiet = FALSE, on_disk = FALSE)
    platform = detect_platform(P)
 
    # Deep-copy cached tables so in-place mutations below do not alter `.manifest_cache`
-   m = read_manifest(platform)
+   m = read_manifest(platform, quiet = quiet)
    manifest = copy(m$manifest)
    controls = copy(m$controls)
 
@@ -89,12 +93,15 @@ read_idats = function(idat_files, quiet = FALSE, on_disk = FALSE)
       # ("double" because these intensities will be adjusted)
       M = ff::ff(vmode = "double",  dim = c(I, J))
       U = ff::ff(vmode = "double",  dim = c(I, J))
-      # Standard deviations for the methylated (S) and unmethylated (T) intensities
-      S = ff::ff(vmode = "integer", dim = c(I, J))
-      T = ff::ff(vmode = "integer", dim = c(I, J))
-      # Number of beads underlying methylated (N) and unmethylated (V) intensities
-      N = ff::ff(vmode = "integer", dim = c(I, J))
-      V = ff::ff(vmode = "integer", dim = c(I, J))
+
+      if (extended) {
+         # Standard deviations for the methylated (S) and unmethylated (T) intensities
+         S = ff::ff(vmode = "integer", dim = c(I, J))
+         T = ff::ff(vmode = "integer", dim = c(I, J))
+         # Number of beads underlying methylated (N) and unmethylated (V) intensities
+         N = ff::ff(vmode = "integer", dim = c(I, J))
+         V = ff::ff(vmode = "integer", dim = c(I, J))
+      }
 
       oobG = list(
          M = ff::ff(vmode = "double", dim = c(manifest[channel == "Red", .N], J)),
@@ -108,11 +115,14 @@ read_idats = function(idat_files, quiet = FALSE, on_disk = FALSE)
 
       # Methylated (M) and unmethylated (U) signal intensities
       # ("double" because these intensities will be adjusted)
-      M = U = matrix(NA_real_   ,nrow = I, ncol = J)
-      # Standard deviations for the methylated (S) and unmethylated (T) intensities
-      S = T = matrix(NA_integer_,nrow = I, ncol = J)
-      # Number of beads underlying methylated (N) and unmethylated (V) signal intensities
-      N = V = matrix(NA_integer_,nrow = I, ncol = J)
+      M = U = matrix(NA_real_, nrow = I, ncol = J)
+
+      if (extended) {
+         # Standard deviations for the methylated (S) and unmethylated (T) intensities
+         S = T = matrix(NA_integer_, nrow = I, ncol = J)
+         # Number of beads underlying methylated (N) and unmethylated (V) signal intensities
+         N = V = matrix(NA_integer_, nrow = I, ncol = J)
+      }
 
       oobG = list(
          M = matrix(NA_real_, nrow = manifest[channel == "Red", .N], ncol = J),
@@ -171,69 +181,95 @@ read_idats = function(idat_files, quiet = FALSE, on_disk = FALSE)
          prev_idat_order = idat_order
       }
 
-      ## Type I Red probes
-      U[iR$index, j] = red$Quants[iR$Ui, COL_MEAN]
-      T[iR$index, j] = red$Quants[iR$Ui, COL_SD]
-      V[iR$index, j] = red$Quants[iR$Ui, COL_NBEADS]
-     
-      M[iR$index, j] = red$Quants[iR$Mi, COL_MEAN]
-      S[iR$index, j] = red$Quants[iR$Mi, COL_SD]
-      N[iR$index, j] = red$Quants[iR$Mi, COL_NBEADS]
+      # Probes with zero beads on the chip (result of random chip assembly)
+      # are set to intensity zero in the .idat files; mark them as missing (NA).
+      # Standard deviations require at least two bead observations.
+      # Mask in-memory per-sample vectors before writing to U/M/oob/S/T so each
+      # target column is written only once (important when on_disk = TRUE / ff).
 
-      oobG$U[iR$OOBi, j] = grn$Quants[iR$Ui, COL_MEAN]
-      oobG$M[iR$OOBi, j] = grn$Quants[iR$Mi, COL_MEAN]
+      ## Type I Red probes
+      nU = red$Quants[iR$Ui, COL_NBEADS]
+      nM = red$Quants[iR$Mi, COL_NBEADS]
+      zU = which(nU == 0L)
+      zM = which(nM == 0L)
+
+      u_val = red$Quants[iR$Ui, COL_MEAN]; u_val[zU] = NA
+      m_val = red$Quants[iR$Mi, COL_MEAN]; m_val[zM] = NA
+      U[iR$index, j] = u_val
+      M[iR$index, j] = m_val
+
+      oob_u = grn$Quants[iR$Ui, COL_MEAN]; oob_u[zU] = NA
+      oob_m = grn$Quants[iR$Mi, COL_MEAN]; oob_m[zM] = NA
+      oobG$U[iR$OOBi, j] = oob_u
+      oobG$M[iR$OOBi, j] = oob_m
+
+      if (extended) {
+         t_sd = red$Quants[iR$Ui, COL_SD]; t_sd[which(nU < 2L)] = NA_integer_
+         s_sd = red$Quants[iR$Mi, COL_SD]; s_sd[which(nM < 2L)] = NA_integer_
+         T[iR$index, j] = t_sd
+         V[iR$index, j] = nU
+         S[iR$index, j] = s_sd
+         N[iR$index, j] = nM
+      }
 
       ## Type I Green probes
-      U[iG$index, j] = grn$Quants[iG$Ui, COL_MEAN]
-      T[iG$index, j] = grn$Quants[iG$Ui, COL_SD]
-      V[iG$index, j] = grn$Quants[iG$Ui, COL_NBEADS]
+      nU = grn$Quants[iG$Ui, COL_NBEADS]
+      nM = grn$Quants[iG$Mi, COL_NBEADS]
+      zU = which(nU == 0L)
+      zM = which(nM == 0L)
 
-      M[iG$index, j] = grn$Quants[iG$Mi, COL_MEAN]
-      S[iG$index, j] = grn$Quants[iG$Mi, COL_SD]
-      N[iG$index, j] = grn$Quants[iG$Mi, COL_NBEADS]
+      u_val = grn$Quants[iG$Ui, COL_MEAN]; u_val[zU] = NA
+      m_val = grn$Quants[iG$Mi, COL_MEAN]; m_val[zM] = NA
+      U[iG$index, j] = u_val
+      M[iG$index, j] = m_val
 
-      oobR$U[iG$OOBi, j] = red$Quants[iG$Ui, COL_MEAN]
-      oobR$M[iG$OOBi, j] = red$Quants[iG$Mi, COL_MEAN]
+      oob_u = red$Quants[iG$Ui, COL_MEAN]; oob_u[zU] = NA
+      oob_m = red$Quants[iG$Mi, COL_MEAN]; oob_m[zM] = NA
+      oobR$U[iG$OOBi, j] = oob_u
+      oobR$M[iG$OOBi, j] = oob_m
+
+      if (extended) {
+         t_sd = grn$Quants[iG$Ui, COL_SD]; t_sd[which(nU < 2L)] = NA_integer_
+         s_sd = grn$Quants[iG$Mi, COL_SD]; s_sd[which(nM < 2L)] = NA_integer_
+         T[iG$index, j] = t_sd
+         V[iG$index, j] = nU
+         S[iG$index, j] = s_sd
+         N[iG$index, j] = nM
+      }
 
       ## Type II probes (measured in both channels: Red for Unmethylated, Green for Methylated)
-      U[i2$index, j] = red$Quants[i2$Ui, COL_MEAN]
-      T[i2$index, j] = red$Quants[i2$Ui, COL_SD]
-      V[i2$index, j] = red$Quants[i2$Ui, COL_NBEADS]
+      nU = red$Quants[i2$Ui, COL_NBEADS]
+      nM = grn$Quants[i2$Mi, COL_NBEADS]
 
-      M[i2$index, j] = grn$Quants[i2$Mi, COL_MEAN]
-      S[i2$index, j] = grn$Quants[i2$Mi, COL_SD]
-      N[i2$index, j] = grn$Quants[i2$Mi, COL_NBEADS]
+      u_val = red$Quants[i2$Ui, COL_MEAN]; u_val[which(nU == 0L)] = NA
+      m_val = grn$Quants[i2$Mi, COL_MEAN]; m_val[which(nM == 0L)] = NA
+      U[i2$index, j] = u_val
+      M[i2$index, j] = m_val
+
+      if (extended) {
+         t_sd = red$Quants[i2$Ui, COL_SD]; t_sd[which(nU < 2L)] = NA_integer_
+         s_sd = grn$Quants[i2$Mi, COL_SD]; s_sd[which(nM < 2L)] = NA_integer_
+         T[i2$index, j] = t_sd
+         V[i2$index, j] = nU
+         S[i2$index, j] = s_sd
+         N[i2$index, j] = nM
+      }
 
       ## Control probes
       # Not keeping the SD for control probes ATM
-      ctrlR[controls$index, j] = red$Quants[controls$i, COL_MEAN]
-      ctrlG[controls$index, j] = grn$Quants[controls$i, COL_MEAN]
-      ctrlN[controls$index, j] = red$Quants[controls$i, COL_NBEADS]
+      cN = red$Quants[controls$i, COL_NBEADS]
+      zC = which(cN == 0L)
+      cR = red$Quants[controls$i, COL_MEAN]; cR[zC] = NA
+      cG = grn$Quants[controls$i, COL_MEAN]; cG[zC] = NA
+      ctrlR[controls$index, j] = cR
+      ctrlG[controls$index, j] = cG
+      ctrlN[controls$index, j] = cN
 
       if(!quiet) setTxtProgressBar(pb, j)
 
    }
 
    if(!quiet) close(pb)
-
-   # Probes with zero beads on the chip (result of random chip assembly)
-   # are set to intensity zero in the .idat files. Mark them as missing (NA).
-   for (j in seq_len(J)) {
-      U[V[, j] == 0, j] = NA
-      M[N[, j] == 0, j] = NA
-      
-      # Need at least two bead observations to calculate standard deviation
-      T[V[, j] < 2, j] = NA
-      S[N[, j] < 2, j] = NA
-
-      oobG$U[V[iR$index, j] == 0, j] = NA
-      oobG$M[N[iR$index, j] == 0, j] = NA
-      oobR$U[V[iG$index, j] == 0, j] = NA
-      oobR$M[N[iG$index, j] == 0, j] = NA
-   }
-
-   ctrlG[ctrlN == 0] = NA
-   ctrlR[ctrlN == 0] = NA
 
    # Extract sample IDs from the file names (using the last portion of the path)
    sample_ids = basename(idat_files)
@@ -247,16 +283,28 @@ read_idats = function(idat_files, quiet = FALSE, on_disk = FALSE)
       ,position = positions
       )
 
-   raw = list(
-       platform = platform
-      ,manifest = manifest
-      ,U = U, T = T, V = V
-      ,M = M, S = S, N = N
-      ,controls = controls
-      ,ctrlG = ctrlG, ctrlR = ctrlR, ctrlN = ctrlN
-      ,oobG = oobG, oobR = oobR
-      ,meta = meta
-   )
+   raw = if (extended) {
+      list(
+          platform = platform
+         ,manifest = manifest
+         ,U = U, T = T, V = V
+         ,M = M, S = S, N = N
+         ,controls = controls
+         ,ctrlG = ctrlG, ctrlR = ctrlR, ctrlN = ctrlN
+         ,oobG = oobG, oobR = oobR
+         ,meta = meta
+      )
+   } else {
+      list(
+          platform = platform
+         ,manifest = manifest
+         ,U = U, M = M
+         ,controls = controls
+         ,ctrlG = ctrlG, ctrlR = ctrlR, ctrlN = ctrlN
+         ,oobG = oobG, oobR = oobR
+         ,meta = meta
+      )
+   }
 
    return(raw)
 }
@@ -271,12 +319,18 @@ read_idats = function(idat_files, quiet = FALSE, on_disk = FALSE)
 #'
 #' @return A modified \code{raw} object without the dropped samples.
 #'
+#' @examples
+#' \dontrun{
+#' raw = read_idats(c("sample1", "sample2"))
+#' raw = drop_samples(raw, 2L)
+#' }
+#'
 #' @export
 #'
 drop_samples = function(raw, j = NULL){
 
    checkmate::assert_list(raw)
-   checkmate::assert_names(names(raw), must.include = c("U", "M", "T", "S", "V", "N", "ctrlG", "ctrlR", "ctrlN", "oobG", "oobR", "meta"))
+   checkmate::assert_names(names(raw), must.include = c("U", "M", "ctrlG", "ctrlR", "ctrlN", "oobG", "oobR", "meta"))
 
    if (is.logical(j)) j = which(j)
    if (is.null(j) || length(j) == 0L) return(raw)
@@ -301,11 +355,10 @@ drop_samples = function(raw, j = NULL){
    raw$U = drop_cols(raw$U, j)
    raw$M = drop_cols(raw$M, j)
 
-   raw$T = drop_cols(raw$T, j)
-   raw$S = drop_cols(raw$S, j)
-
-   raw$V = drop_cols(raw$V, j)
-   raw$N = drop_cols(raw$N, j)
+   for (field in c("T", "S", "V", "N", "detP")) {
+      if (!is.null(raw[[field]]))
+         raw[[field]] = drop_cols(raw[[field]], j)
+   }
 
    raw$ctrlG = drop_cols(raw$ctrlG, j)
    raw$ctrlR = drop_cols(raw$ctrlR, j)
@@ -315,9 +368,6 @@ drop_samples = function(raw, j = NULL){
    raw$oobG$U = drop_cols(raw$oobG$U, j)
    raw$oobR$M = drop_cols(raw$oobR$M, j)
    raw$oobR$U = drop_cols(raw$oobR$U, j)
-
-   if ("detP" %in% names(raw))
-      raw$detP = drop_cols(raw$detP, j)
 
    raw$meta = raw$meta[-j, , drop = FALSE]
 

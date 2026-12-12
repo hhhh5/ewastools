@@ -45,6 +45,14 @@ probabilities of each genotype and of being an outlier are computed for every SN
 of being an outlier across all SNP probes. Samples with a score greater than -4 should be flagged
 as they are likely contaminated or failed assays.
 }
+\examples{
+set.seed(1)
+snps = matrix(sample(c(0.05, 0.50, 0.95), 60, replace = TRUE), nrow = 20, ncol = 3)
+snps = pmin(pmax(snps + rnorm(60, 0, 0.01), 0.01), 0.99)
+gt = call_genotypes(snps, learn = FALSE)
+snp_outliers(gt)
+
+}
 \seealso{
 \code{\link{check_snp_agreement}} and \code{\link{enumerate_sample_donors}} for using the
 called genotypes to track samples.

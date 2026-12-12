@@ -35,6 +35,13 @@
 #' @seealso \code{\link{check_snp_agreement}} and \code{\link{enumerate_sample_donors}} for using the
 #' called genotypes to track samples.
 #'
+#' @examples
+#' set.seed(1)
+#' snps = matrix(sample(c(0.05, 0.50, 0.95), 60, replace = TRUE), nrow = 20, ncol = 3)
+#' snps = pmin(pmax(snps + rnorm(60, 0, 0.01), 0.01), 0.99)
+#' gt = call_genotypes(snps, learn = FALSE)
+#' snp_outliers(gt)
+#'
 #' @export
 #'
 call_genotypes = function(snpmatrix, learn=FALSE, maxiter = 50)
