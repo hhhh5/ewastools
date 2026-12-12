@@ -12,7 +12,6 @@ Imports:
     data.table,
     dplyr,
     forcats,
-    glue,
     graphics,
     igraph,
     illuminaio,
