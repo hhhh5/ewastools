@@ -40,6 +40,16 @@ Two samples are considered to have the same genetic fingerprint if their agreeme
 (the probability of sharing the same genotype, averaged across SNP probes and weighted by the
 probability of the observations not being outliers) exceeds 0.9.
 }
+\examples{
+set.seed(1)
+d1 = sample(c(0.05, 0.50, 0.95), 30, replace = TRUE)
+d2 = sample(c(0.05, 0.50, 0.95), 30, replace = TRUE)
+snps = cbind(S1 = d1, S2 = d1, S3 = d2, S4 = d2)
+gt = call_genotypes(snps, learn = FALSE)
+enumerate_sample_donors(gt)
+check_snp_agreement(gt, donor_ids = c("A", "A", "B", "B"), sample_ids = colnames(snps))
+
+}
 \author{
 Jonathan Heiss
 }

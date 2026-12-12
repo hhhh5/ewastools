@@ -39,6 +39,13 @@
 #'
 #' @seealso \code{\link{control_metrics}}, \code{\link{check_sex}}, \code{\link{predict_sex}},
 #'   \code{\link{detectionP}}, \code{\link{call_genotypes}}, \code{\link{snp_outliers}}
+#' @examples
+#' \dontrun{
+#' raw = read_idats(c("sample1", "sample2")) |>
+#'   detectionP() |>
+#'   correct_dye_bias()
+#' qc = sample_qc(raw)
+#' }
 #' @export
 #'
 sample_qc = function(raw, FFPE = FALSE, detP_threshold = 0.01)

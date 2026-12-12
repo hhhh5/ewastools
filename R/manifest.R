@@ -75,6 +75,11 @@ manifest_cache_path = function(platform, cache_dir = manifest_cache_dir()) {
 #' @param overwrite Logical; if \code{TRUE}, re-download even if a cached file already exists.
 #' @param quiet Logical; if \code{TRUE}, suppress download messages.
 #' @return Named character vector of local file paths to the cached \code{.rds} manifests.
+#' @examples
+#' \dontrun{
+#' # Pre-download the EPICv2 manifest into the local user cache
+#' fetch_manifest("EPICv2")
+#' }
 #' @export
 #'
 fetch_manifest = function(platform = names(MANIFEST_MD5), overwrite = FALSE, quiet = FALSE) {

@@ -49,6 +49,14 @@ For best results, call \code{sample_qc()} after \code{\link{detectionP}} and
 \code{n_undetected} is populated while Y-chromosome intensities (\code{X}, \code{Y})
 remain unmasked.
 }
+\examples{
+\dontrun{
+raw = read_idats(c("sample1", "sample2")) |>
+  detectionP() |>
+  correct_dye_bias()
+qc = sample_qc(raw)
+}
+}
 \seealso{
 \code{\link{control_metrics}}, \code{\link{check_sex}}, \code{\link{predict_sex}},
   \code{\link{detectionP}}, \code{\link{call_genotypes}}, \code{\link{snp_outliers}}

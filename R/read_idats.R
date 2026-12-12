@@ -319,6 +319,12 @@ read_idats = function(idat_files, quiet = FALSE, on_disk = FALSE, extended = FAL
 #'
 #' @return A modified \code{raw} object without the dropped samples.
 #'
+#' @examples
+#' \dontrun{
+#' raw = read_idats(c("sample1", "sample2"))
+#' raw = drop_samples(raw, 2L)
+#' }
+#'
 #' @export
 #'
 drop_samples = function(raw, j = NULL){

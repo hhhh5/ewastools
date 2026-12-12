@@ -36,6 +36,12 @@
 #'
 #' @references{Heiss JA, Just AC. Improved filtering of DNA methylation microarray data by detection
 #' p-values and its impact on downstream analyses. Clinical Epigenetics (2019) 11:15}
+#' @examples
+#' \dontrun{
+#' raw = read_idats("9976861004_R01C01") |>
+#'   detectionP() |>
+#'   mask(0.01)
+#' }
 #' @rdname detectionP
 #' @export
 #'

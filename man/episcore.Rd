@@ -40,6 +40,16 @@ While \code{ewastools} itself is dedicated to the public domain (CC0), bundled m
   to their respective citations and any underlying institutional patent terms for commercial
   diagnostic use.
 }
+\examples{
+# Compute a score on a small synthetic beta matrix using the reese2017 probes
+csv = system.file("extdata", "reese2017.csv", package = "ewastools")
+probes = data.table::fread(csv, skip = "probe_id")$probe_id[-1]
+set.seed(1)
+beta = matrix(runif(length(probes) * 2), nrow = length(probes), ncol = 2,
+              dimnames = list(probes, c("sample1", "sample2")))
+episcore(beta, "reese2017")
+
+}
 \references{
 [1] Horvath S. DNA methylation age of human tissues and cell types. Genome Biology. 2013;14:R115. DOI:10.1186/gb-2013-14-10-r115
 

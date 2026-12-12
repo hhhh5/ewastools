@@ -23,6 +23,15 @@ using the Houseman algorithm [1]. Models were trained on various reference datas
 \description{
 Estimation of cell proportions for blood and saliva using the Houseman algorithm.
 }
+\examples{
+# Estimate leukocyte proportions on a synthetic beta matrix matching the Lolipop markers
+ref_mat = as.matrix(read.table(system.file("extdata", "Lolipop.txt", package = "ewastools")))
+weights = c(0.60, 0.03, 0.01, 0.28, 0.08)
+beta = matrix(pmin(pmax(as.numeric(ref_mat \%*\% weights), 0.01), 0.99),
+              ncol = 1, dimnames = list(rownames(ref_mat), "sample1"))
+estimateLC(beta, ref = "Lolipop", constrained = TRUE)
+
+}
 \references{
 {Houseman EA, et al. DNA methylation arrays as surrogate measures of cell mixture distribution. BMC bioinformatics. 2012 Dec 1;13(1):86.}
 

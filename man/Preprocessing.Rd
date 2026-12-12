@@ -68,6 +68,14 @@ On the \code{MOUSE} BeadChip, the \code{NORM_A}/\code{NORM_G}/\code{NORM_C}/\cod
   valuable in downstream EWAS for distinguishing genuine associations from probe-specific
   artifacts such as off-target hybridization.
 }
+\examples{
+\dontrun{
+beta = read_idats("9976861004_R01C01") |>
+  correct_dye_bias() |>
+  beta_values()
+}
+
+}
 \references{
 {Xu Z, Langie SA, De Boever P, Taylor JA, Niu L. RELIC: a novel dye-bias correction method for Illumina Methylation BeadChip. BMC Genomics. 2017 Jan 3;18(1):4.}
 }

@@ -54,3 +54,18 @@ the threshold for any of the control metrics.
 You can download the Software Guide at
 \url{https://support.illumina.com/downloads/beadarray-controls-reporter-software-guide-1000000004009.html}
 }
+\examples{
+# Flag samples falling below Illumina control thresholds
+metrics = tibble::tibble(
+  `Staining Green` = structure(c(12.0, 2.5), threshold = 5),
+  `Extension Red`  = structure(c(10.5, 9.8), threshold = 5)
+)
+sample_failure(metrics)
+
+\dontrun{
+raw = read_idats("9976861004_R01C01")
+ctrls = control_metrics(raw)
+sample_failure(ctrls)
+}
+
+}

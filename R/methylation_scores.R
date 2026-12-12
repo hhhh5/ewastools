@@ -55,6 +55,15 @@
 #'
 #' [12] Haftorn KL, et al. An EPIC predictor of gestational age and its application to newborns conceived by assisted reproductive technologies. Clinical Epigenetics. 2021;13:82. DOI:10.1186/s13148-021-01055-z
 #'
+#' @examples
+#' # Compute a score on a small synthetic beta matrix using the reese2017 probes
+#' csv = system.file("extdata", "reese2017.csv", package = "ewastools")
+#' probes = data.table::fread(csv, skip = "probe_id")$probe_id[-1]
+#' set.seed(1)
+#' beta = matrix(runif(length(probes) * 2), nrow = length(probes), ncol = 2,
+#'               dimnames = list(probes, c("sample1", "sample2")))
+#' episcore(beta, "reese2017")
+#'
 #' @export
 #'
 episcore = function(beta, model) {

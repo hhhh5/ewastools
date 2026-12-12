@@ -41,3 +41,9 @@ Manifest lookup and caching can be customized via options or environment variabl
   \item \code{options(ewastools.manifest_url = "...")}: override the download base URL.
 }
 }
+\examples{
+\dontrun{
+# Pre-download the EPICv2 manifest into the local user cache
+fetch_manifest("EPICv2")
+}
+}

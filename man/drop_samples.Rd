@@ -19,3 +19,10 @@ Drop samples from the object returned by \code{read_idats()}.
    Used for removing samples that failed quality control before computing
    beta-values.
 }
+\examples{
+\dontrun{
+raw = read_idats(c("sample1", "sample2"))
+raw = drop_samples(raw, 2L)
+}
+
+}

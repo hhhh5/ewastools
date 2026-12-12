@@ -40,6 +40,20 @@
 #' @return For \code{sample_failure}, a logical vector, \code{TRUE} if the sample at the corresponding index falls below
 #' the threshold for any of the control metrics.
 #'
+#' @examples
+#' # Flag samples falling below Illumina control thresholds
+#' metrics = tibble::tibble(
+#'   `Staining Green` = structure(c(12.0, 2.5), threshold = 5),
+#'   `Extension Red`  = structure(c(10.5, 9.8), threshold = 5)
+#' )
+#' sample_failure(metrics)
+#'
+#' \dontrun{
+#' raw = read_idats("9976861004_R01C01")
+#' ctrls = control_metrics(raw)
+#' sample_failure(ctrls)
+#' }
+#'
 control_metrics = function(raw, FFPE = FALSE){
 
    checkmate::assert_list(raw)

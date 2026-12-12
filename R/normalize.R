@@ -55,6 +55,13 @@
 #'
 #' @references{Xu Z, Langie SA, De Boever P, Taylor JA, Niu L. RELIC: a novel dye-bias correction method for Illumina Methylation BeadChip. BMC Genomics. 2017 Jan 3;18(1):4.}
 #'
+#' @examples
+#' \dontrun{
+#' beta = read_idats("9976861004_R01C01") |>
+#'   correct_dye_bias() |>
+#'   beta_values()
+#' }
+#'
 NULL
 
 #' @rdname Preprocessing
