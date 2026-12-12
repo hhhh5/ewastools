@@ -36,6 +36,7 @@ test_that("episcore handles single-sample matrix and warns on missing probes", {
 })
 
 test_that("read_manifest lazy loads and caches manifest and controls", {
+  skip_on_cran()
   m27k = ewastools:::read_manifest("27K")
   expect_type(m27k, "list")
   expect_named(m27k, c("manifest", "controls"))

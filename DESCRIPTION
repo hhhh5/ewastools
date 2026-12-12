@@ -39,7 +39,7 @@ Suggests:
     minfi,
     rmarkdown,
     svd,
-    testthat (>= 3.0.0)
+    testthat (>= 3.2.0)
 Encoding: UTF-8
 License: CC0
 VignetteBuilder: knitr

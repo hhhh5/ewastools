@@ -41,8 +41,12 @@ manifest_cache_dir = function() {
    dir
 }
 
+manifest_checksum = function(platform) {
+   MANIFEST_MD5[[platform]]
+}
+
 manifest_cache_path = function(platform, cache_dir = manifest_cache_dir()) {
-   hash_prefix = substr(MANIFEST_MD5[[platform]], 1L, 8L)
+   hash_prefix = substr(manifest_checksum(platform), 1L, 8L)
    file.path(cache_dir, sprintf("%s-%s.rds", platform, hash_prefix))
 }
 
@@ -95,7 +99,7 @@ fetch_manifest = function(platform = names(MANIFEST_MD5), overwrite = FALSE, qui
 
    for (p in platform) {
       dest = manifest_cache_path(p, cache_dir)
-      expected_md5 = MANIFEST_MD5[[p]]
+      expected_md5 = manifest_checksum(p)
 
       if (!overwrite && file.exists(dest)) {
          paths[[p]] = dest
