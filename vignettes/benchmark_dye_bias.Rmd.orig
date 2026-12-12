@@ -117,8 +117,8 @@ stopifnot(nrow(meta_422) == 256L, all(table(meta_422$pair_id) == 2L))
 ```
 
 We read all 256 samples, compute detection p-values (`detectionP()`) and mask undetected observations.
-To keep memory usage low, we drop the bead-level SD/count matrices (`S`, `T`, `N`, `V`) and `detP`
-once masking is complete, and evaluate each dye-bias method sequentially.
+To keep memory usage low, we drop `detP` once masking is complete and evaluate each dye-bias method
+sequentially.
 
 ```{r gse174422_read}
 raw_422 = meta_422$path |>
@@ -126,11 +126,7 @@ raw_422 = meta_422$path |>
   ewastools::detectionP() |>
   ewastools::mask(0.01)
 
-# Drop unused bead-level SD/count and detP matrices to keep memory usage low
-raw_422$S = NULL
-raw_422$T = NULL
-raw_422$N = NULL
-raw_422$V = NULL
+# Drop detP once masking is complete to keep memory usage low
 raw_422$detP = NULL
 invisible(gc())
 ```
