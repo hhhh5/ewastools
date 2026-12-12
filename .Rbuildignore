@@ -6,4 +6,5 @@ docs/
 ^\.github$
 ^tests/testthat/testdata$
 ^LICENSE\.md$
+^cran-comments\.md$
 \.orig$
