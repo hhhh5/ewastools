@@ -164,20 +164,15 @@ locate_manifest = function(platform, quiet = FALSE) {
       if (file.exists(override_file)) return(override_file)
    }
 
-   # 2. Bundled manifest inside the installed package (if present)
-   bundled = system.file("extdata", paste0(platform, ".rds"), package = "ewastools")
-   if (nzchar(bundled) && file.exists(bundled)) return(bundled)
-
-   # 3. Local user cache, downloading from the release archive on first use
+   # 2. Local user cache, downloading from the release archive on first use
    unname(fetch_manifest(platform, overwrite = FALSE, quiet = quiet))
 }
 
 #' Load Illumina methylation array manifest and control probes
 #'
 #' Lazy-loads the manifest and controls for a specified platform from a local override
-#' directory, bundled \code{inst/extdata/}, or the local user cache (downloading on demand
-#' via \code{\link{fetch_manifest}}), standardizes column names and index columns, and
-#' caches the prepared tables in memory.
+#' directory or the local user cache (downloading on demand via \code{\link{fetch_manifest}}),
+#' standardizes column names and index columns, and caches the prepared tables in memory.
 #'
 #' @param platform Platform name: "27K", "450K", "EPICv1", "EPICv2", "MSA", or "MOUSE"
 #' @param quiet Logical; if \code{TRUE}, suppress download messages.
